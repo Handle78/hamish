@@ -27,7 +27,8 @@ Each animal has:
 
 - **five wants**: food, rest, fun, social, tidy. They fall at different rates, faster at night, and are modified by temperament.
 - **five traits**: curiosity, sociability, playfulness, laziness, appetite, rolled when he arrives.
-- **eleven things he knows how to do**: eat, sleep, play, wander, preen, bask, come and see you, sing, draw with a stick, watch the sky, potter about.
+- **fifteen things he knows how to do**: eat, sleep, play, wander, preen, bask, come and see you, sing, draw with a stick, watch the sky, potter about, busk, do odd jobs, sell drawings, and buy himself something.
+- **a purse**. It starts empty. See below.
 - **a memory** of notable moments. It fades. What remains is used in the diary and when you talk to him.
 - **likes** that creep up each time he finishes something. Do the pond twice and the pond becomes more appealing.
 
@@ -42,6 +43,14 @@ Saves live in `localStorage` under `hamish.pet.v4`. "start over" in the footer i
 ### talking to him
 
 By default the replies come from the small local mind, which knows his mood, wants, weather and memories. You can point it at any OpenAI-compatible `/chat/completions` endpoint in **settings**: endpoint, model, key. The key is stored in `localStorage` and sent straight from the browser, which is fine on your own machine and a bad idea on a public page without a proxy in front. If the model fails, the local mind answers instead.
+
+## his own money
+
+On the first morning he notices that everything in the world wants paying for, and says so. After that he has a purse, shown under "the mind", and he fills it himself: busking by the pond with the bell, doing odd jobs at the cottage step, and selling stick drawings to whoever passes. The amount lands over his head as a small coin and a number.
+
+He also spends it himself, when he can afford the next thing and nothing more urgent is happening: a tin of good seeds, a cushion for the nest, a small lamp (which is lit at night), a tweed hat (which he wears). The jar beside the nest fills as he saves. You cannot give him money or spend it for him; it is his.
+
+None of it is real currency. It is a number in the save file, and the only thing it buys is a slightly nicer life inside the painting.
 
 ## the money
 

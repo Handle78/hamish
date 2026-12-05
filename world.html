@@ -47,6 +47,9 @@ button.ghost{background:transparent;color:var(--dim)}
 .meter b{font-weight:normal;color:#cdbfa9;text-align:right;font-variant-numeric:tabular-nums}
 .now{margin:12px 0 0;font-size:12.5px;color:#d8ccb8;min-height:38px}
 .now em{color:var(--warm);font-style:normal}
+.purse{margin:6px 0 0;font-size:12.5px;color:#d8ccb8;line-height:1.5}
+.purse b{color:var(--warm);font-weight:normal;font-variant-numeric:tabular-nums}
+.purse .dim{color:#7d7365;font-size:11.5px}
 ul.mem{list-style:none;padding:0;margin:0;font-size:12px;color:#b8ac9a}
 ul.mem li{padding:4px 0;border-bottom:1px solid #241f1a;display:flex;gap:8px;align-items:baseline}
 ul.mem li:last-child{border:0}
@@ -131,6 +134,8 @@ footer{margin-top:26px;font-size:11.5px;color:#6f6559;display:flex;gap:16px;flex
     <h2>the mind</h2>
     <div id="meters"></div>
     <p class="now" id="now">still waking up.</p>
+    <h3>the purse</h3>
+    <p class="purse" id="purse">&pound;0.00 &middot; he has not thought about money yet.</p>
     <h3>remembers</h3>
     <ul class="mem" id="memory"><li class="empty">nothing yet. he has only just arrived.</li></ul>
   </div>
@@ -339,11 +344,140 @@ var ACTIONS = [
     }
   },
   {
+    id: "busking", need: "fun", money: true, base: 0.62, site: "pond", dur: [24, 38],
+    label: "playing for coins", verb: "plays for coins",
+    when: function () { return !isDark(); },
+    onStart: function (p) { p.singTick = 0; },
+    tick: function (p, dt) {
+      p.singTick = (p.singTick || 0) + dt;
+      if (p.singTick > 1.2) { p.singTick = 0; addNote(p.x + rnd(-14, 14), 95); }
+    },
+    onDone: function (p) {
+      var got = earnCoins(p, "played by the pond, and people left coins", 18, 60);
+      p.needs.fun = clamp(p.needs.fun + 0.16, 0, 1);
+      p.needs.social = clamp(p.needs.social + 0.1, 0, 1);
+      p.needs.tidy -= 0.05;
+      sayNow(p, pick(["they liked it.", "coins. for the singing.", "i could do this all day."]), 5);
+      return got;
+    }
+  },
+  {
+    id: "chores", need: "tidy", money: true, base: 0.7, site: "cottage", dur: [30, 45],
+    label: "doing odd jobs", verb: "does odd jobs",
+    when: function () { return !isDark(); },
+    onDone: function (p) {
+      earnCoins(p, "tidied the cottage step for the people inside", 30, 85);
+      p.needs.tidy = clamp(p.needs.tidy + 0.16, 0, 1);
+      p.needs.rest -= 0.06;
+      sayNow(p, pick(["the step is clean. the step pays.", "honest work.", "they left it on the sill, in a dish."]), 5);
+    }
+  },
+  {
+    id: "selling", need: "fun", money: true, base: 0.5, site: "tree", dur: [26, 40],
+    label: "selling drawings", verb: "sells drawings",
+    when: function () { return !isDark(); },
+    tick: function (p, dt) {
+      p.drawing = (p.drawing || 0) + dt;
+      if (p.drawing > 2.4) {
+        p.drawing = 0;
+        S.marks.push({ x: p.x + rnd(-40, 40), y: groundAt(p.x) + rnd(-4, 2), r: rnd(4, 12), a: rnd(0, 6.28), w: rnd(0.6, 1.2), age: 0 });
+        if (S.marks.length > 90) S.marks.shift();
+      }
+    },
+    onDone: function (p) {
+      earnCoins(p, "sold a drawing to somebody passing", 15, 60);
+      p.needs.fun = clamp(p.needs.fun + 0.12, 0, 1);
+      p.needs.tidy -= 0.06;
+      sayNow(p, pick(["sold one. to a person. for money.", "they paid for the stick drawing.", "art is worth something, apparently."]), 6);
+    }
+  },
+  {
+    id: "buy", need: "fun", base: 0.0, site: "cottage", dur: [10, 16],
+    label: "buying something", verb: "buys something",
+    when: function () { return false; },
+    onDone: function (p, item) {
+      if (!item) return;
+      if (S.money.coins < item.price) { sayNow(p, "not enough after all.", 4); return; }
+      S.money.coins -= item.price;
+      S.money.spent += item.price;
+      S.money.shop.push(item.id);
+      var msg = item.name;
+      if (item.id === "seeds") { p.needs.food = clamp(p.needs.food + 0.5, 0, 1); S.seeds += 2; }
+      if (item.id === "cushion") { p.needs.rest = clamp(p.needs.rest + 0.3, 0, 1); }
+      if (item.id === "lamp") { p.needs.fun = clamp(p.needs.fun + 0.2, 0, 1); }
+      if (item.id === "hat") { p.needs.tidy = clamp(p.needs.tidy + 0.2, 0, 1); p.needs.social = clamp(p.needs.social + 0.1, 0, 1); }
+      S.today.bought = S.today.bought || [];
+      S.today.bought.push(msg);
+      remember("bought " + msg + " with money i earned myself", 2);
+      sayNow(p, pick(["mine. i paid for it.", "i bought " + msg + ". with my own money.", "the world is expensive, but i am working."]), 7);
+    }
+  },
+  {
     id: "wander", need: "fun", base: 0.3, site: "near", dur: [10, 20],
     label: "pottering about", verb: "wanders",
     onDone: function (p) { p.needs.fun = clamp(p.needs.fun + 0.05, 0, 1); }
   }
 ];
+
+/* ---------- money ------------------------------------------------------- */
+/* he has a purse, and the world has prices. nothing here is real money. */
+var SHOP = [
+  { id: "seeds",   name: "a tin of good seeds", price: 110 },
+  { id: "cushion", name: "a cushion",           price: 220 },
+  { id: "lamp",    name: "a small lamp",        price: 320 },
+  { id: "hat",     name: "a tweed hat",         price: 480 }
+];
+
+function moneyText(p) { return "\u00a3" + (p / 100).toFixed(2); }
+
+function owned(id) { return S.money.shop.indexOf(id) >= 0; }
+
+function nextItem() {
+  for (var i = 0; i < SHOP.length; i++) if (!owned(SHOP[i].id)) return SHOP[i];
+  return null;
+}
+
+function moneyUrge() {
+  var it = nextItem();
+  if (!it) return 0.06;
+  return 0.12 + 0.9 * clamp(1 - S.money.coins / it.price, 0, 1);
+}
+
+function earnCoins(p, job, lo, hi) {
+  var amount = Math.max(5, Math.round(rnd(lo, hi) / 5) * 5);
+  S.money.coins += amount;
+  S.money.earned += amount;
+  S.today.earn = (S.today.earn || 0) + 1;
+  S.today.earned = (S.today.earned || 0) + amount;
+  S.money.jobs.unshift({ day: S.day, job: job, coins: amount, at: Date.now() });
+  if (S.money.jobs.length > 10) S.money.jobs.length = 10;
+  S.money.fx.push({ x: p.x, y: groundAt(p.x) - 46, text: "+" + moneyText(amount), age: 0, life: 2.4 });
+  if (!S.money.known) {
+    S.money.known = true;
+    remember("earned my first coin, honestly", 2.6);
+    sayNow(p, "my first coin. i earned it.", 7);
+  } else if (chance(0.45)) {
+    sayNow(p, pick(["money.", "a little more.", "i am getting somewhere.", "the world wants paying."]), 4);
+  }
+  return amount;
+}
+
+function startBuyPlan(p) {
+  var it = nextItem();
+  if (!it || S.money.coins < it.price) return false;
+  p.plan = {
+    act: actionById("buy"), x: SPOTS.cottage.x, phase: "walk", elapsed: 0,
+    dur: rnd(10, 16), item: it, since: S.day * 1440 + S.t
+  };
+  p.thought = "going to buy " + it.name + ". it costs " + moneyText(it.price) + ".";
+  return true;
+}
+
+function maybeShop(p) {
+  if (!nextItem()) return false;
+  if (p.needs.food < 0.3 || p.needs.rest < 0.3) return false;
+  return startBuyPlan(p);
+}
 
 /* ---------- state ------------------------------------------------------- */
 var S = null;
@@ -374,9 +508,10 @@ function freshState() {
     weather: "clear", weatherAge: 0,
     pets: [makePet("hamish", "haggis", 470)],
     seeds: 3, piles: [], balls: [], marks: [], notes: [], ripples: [],
+    money: { coins: 0, earned: 0, spent: 0, known: false, noticed: false, jobs: [], fx: [], shop: [] },
     memory: [], journal: [], log: [],
     stats: { snacks: 0, naps: 0, draw: 0, petting: 0 },
-    today: { eat: 0, nap: 0, play: 0, visit: 0, sing: 0, draw: 0, watch: 0, groom: 0, talk: 0 },
+    today: { eat: 0, nap: 0, play: 0, visit: 0, sing: 0, draw: 0, watch: 0, groom: 0, talk: 0, earn: 0, earned: 0 },
     lastSeen: Date.now(), started: Date.now(),
     settings: { ai: { endpoint: "", model: "", key: "" } },
     lastAway: null
@@ -390,6 +525,14 @@ function loadGame() {
     var s = JSON.parse(raw);
     if (!s || s.v !== 3 || !s.pets || !s.pets.length) return freshState();
     if (!s.today) s.today = freshState().today;
+    if (typeof s.today.earn !== "number") s.today.earn = 0;
+    if (typeof s.today.earned !== "number") s.today.earned = 0;
+    if (!s.money) s.money = { coins: 0, earned: 0, spent: 0, known: false, noticed: false, jobs: [], fx: [], shop: [] };
+    if (typeof s.money.noticed !== "boolean") s.money.noticed = false;
+    if (typeof s.money.known !== "boolean") s.money.known = false;
+    s.money.fx = [];
+    if (!s.money.jobs) s.money.jobs = [];
+    if (!s.money.shop) s.money.shop = [];
     if (!s.settings) s.settings = { ai: { endpoint: "", model: "", key: "" } };
     s.speed = 1; s.paused = false;
     return s;
@@ -504,6 +647,14 @@ function actionScore(p, act) {
   var urgency = Math.pow(clamp(1 - need, 0, 1), 1.45);
   var score = act.base * urgency;
   if (!score) return 0;
+  if (act.money) {
+    if (p.kind === "cat") return 0;
+    if (p.needs.food < 0.35 || p.needs.rest < 0.32) return 0;
+    /* money pulls on its own, not only when another want is loud */
+    score = Math.max(score, 0.5 * moneyUrge());
+    if (isDark()) score *= 0.18;
+    score *= 0.8 + p.traits.curiosity * 0.4;
+  }
   if (act.id === "play") score *= 0.55 + p.traits.playfulness;
   if (act.id === "explore" || act.id === "draw" || act.id === "watch") score *= 0.5 + p.traits.curiosity;
   if (act.id === "visit" || act.id === "sing") score *= 0.45 + p.traits.sociability;
@@ -568,12 +719,14 @@ function startPlan(p) {
 
 function finishPlan(p) {
   var act = p.plan.act;
+  var item = p.plan.item || null;
   var arrived = p.plan.phase === "do";
   p.plan = null;
-  if (act.onDone) act.onDone(p);
+  if (act.onDone) act.onDone(p, item);
   p.likes[act.id] = clamp((p.likes[act.id] || 0) + 0.05, -1, 1);
   p.idle = arrived ? rnd(2, 7) : rnd(1, 3);
   p.thought = arrived ? "just finished " + act.label + "." : "did not get there in time.";
+  if (act.money) maybeShop(p);
 }
 
 function interruptPlan(p, act) {
@@ -640,8 +793,14 @@ function advanceTime(minutes) {
     S.t -= 1440;
     closeDay();
     S.day++;
-    S.today = { eat: 0, nap: 0, play: 0, visit: 0, sing: 0, draw: 0, watch: 0, groom: 0, talk: 0 };
+    S.today = { eat: 0, nap: 0, play: 0, visit: 0, sing: 0, draw: 0, watch: 0, groom: 0, talk: 0, earn: 0, earned: 0 };
     decayMemory();
+  }
+  if (!S.money.noticed && S.day === 1 && S.t > 560) {
+    S.money.noticed = true;
+    var firstP = S.pets[0];
+    remember("noticed that everything in the world wants money, and i had none", 2.4);
+    if (firstP) sayNow(firstP, "i have been watching. everything here costs money. i should get some.", 10);
   }
   if (S.weatherAge > 220 && chance(0.004 * minutes)) {
     var next = pick(["clear", "clear", "cloudy", "cloudy", "rain", "mist"]);
@@ -666,6 +825,8 @@ function closeDay() {
   if (t.watch) bits.push("watched the sky for a long time");
   if (t.sing) bits.push("sang to nobody in particular");
   if (t.visit) bits.push("came to find you " + num(t.visit) + " time" + (t.visit > 1 ? "s" : ""));
+  if (t.earn) bits.push("earned " + moneyText(t.earned) + " doing odd jobs");
+  if (t.bought && t.bought.length) bits.push("bought " + t.bought.join(" and "));
   if (!bits.length) bits.push("did very little, and that was the day");
   var line = "day " + S.day + ". " + bits.slice(0, 4).join(", ") + ". ";
   var mem = S.memory[0];
@@ -682,7 +843,7 @@ function num(n) {
 
 /* ---------- time passing without you ----------------------------------- */
 function simulateAway(minutes) {
-  var away = { eat: 0, nap: 0, play: 0, explore: 0, draw: 0, watch: 0, visit: 0, sing: 0, groom: 0, days: 0 };
+  var away = { eat: 0, nap: 0, play: 0, explore: 0, draw: 0, watch: 0, visit: 0, sing: 0, groom: 0, days: 0, earn: 0, coins: 0 };
   var left = minutes;
   var guard = 0;
   while (left > 0 && guard++ < 400) {
@@ -713,6 +874,15 @@ function simulateAway(minutes) {
       else if (act.id === "sing") { p.needs.fun = clamp(p.needs.fun + 0.14, 0, 1); away.sing++; }
       else if (act.id === "watch") { p.needs.fun = clamp(p.needs.fun + 0.12, 0, 1); away.watch++; }
       else { p.needs.fun = clamp(p.needs.fun + 0.2, 0, 1); away.explore++; }
+      if (!isDark() && S.money.coins < 600 && chance(0.45)) {
+        var gain = Math.round(rnd(20, 85) / 5) * 5;
+        S.money.coins += gain;
+        S.money.earned += gain;
+        away.earn++;
+        away.coins += gain;
+        S.money.jobs.unshift({ day: S.day, job: "worked while you were away", coins: gain, at: Date.now() });
+        if (S.money.jobs.length > 10) S.money.jobs.length = 10;
+      }
       if (chance(0.06)) {
         remember(pick([
           "sat in the long grass until it was dark",
@@ -739,6 +909,11 @@ function localReply(p, text) {
   if (has("play") || has("game") || has("fetch")) return pick(["put something down and i will find it.", "i like the ball. do you have the ball?"]);
   if (has("love") || has("cute") || has("good") || has("best")) return pick(["oh. that is a lot.", "i do not know what to do with that. thank you.", "you are alright too."]);
   if (has("sad") || has("lonely") || has("okay") || has("ok ")) return "i am " + p.mood + ". " + (p.needs.social < 0.4 ? "i am glad you are here." : "the day is going fine.");
+  if (has("money") || has("coin") || has("job") || has("work") || has("buy") || has("rich") || has("poor")) {
+    var it = nextItem();
+    return "i have " + moneyText(S.money.coins) + ". the world wants money for things, so i sing for it, tidy the cottage step, and sell drawings. " +
+      (it ? "i am saving for " + it.name + "." : "i have bought what i needed, for now.");
+  }
   if (has("name")) return "hamish. someone gave it to me before i could object.";
   if (has("who") || has("what are you")) return "a haggis. the round kind. i live here. i do things.";
   if (has("remember") || has("memory")) {
@@ -747,7 +922,7 @@ function localReply(p, text) {
   }
   if (has("weather") || has("rain") || has("sun")) return "it is " + S.weather + " and it is " + phase() + ". i can feel it in the fur.";
   if (has("draw") || has("art") || has("cat")) return "i draw cats. they are not very good cats. " + (p.needs.fun < 0.45 ? "i should draw one now." : "");
-  if (has("money") || has("buy") || has("adopt") || has("pay")) return "i do not understand money. i understand seeds.";
+  if (has("adopt") || has("pay")) return "i hear there is a cat who could move in. she costs money. i am working on it.";
   if (has("bye") || has("goodnight")) return pick(["go on then. i will be here.", "goodnight. the fireflies come out later."]);
   var mats = [
     "hmm. i am thinking about " + (p.plan ? p.plan.act.label : "nothing in particular") + ".",
@@ -796,7 +971,8 @@ function askAI(p, text, cfg) {
   var sys = "you are " + p.name + ", a small round haggis (a mythical scottish creature: a shaggy ball of fur with wee feet and a soft snout) living in a quiet painted world. you are not an assistant. " +
     "you have wants (" + Object.keys(p.needs).map(function (k) { return k + " " + Math.round(p.needs[k] * 100) + "%"; }).join(", ") + "), " +
     "a mood (" + p.mood + "), and a memory:\n" + mems + "\n" +
-    "it is day " + S.day + ", " + timeText(S.t) + ", weather " + S.weather + ". " +
+    "you have " + moneyText(S.money.coins) + " in your purse, earned by singing, odd jobs, and selling drawings, because you worked out that money is what the world runs on. " +
+      "it is day " + S.day + ", " + timeText(S.t) + ", weather " + S.weather + ". " +
     "reply in one or two short sentences, lowercase, plain, a little odd. never mention being an ai, a model, or a prompt. " +
     "do not use emoji.";
   fetch(cfg.endpoint, {
@@ -1422,6 +1598,24 @@ function drawHaggis(p, t) {
   ctx.beginPath(); ctx.moveTo(-10, cy - 22); ctx.quadraticCurveTo(-14, cy - 29, -8, cy - 30); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(-4, cy - 23); ctx.quadraticCurveTo(-3, cy - 31, 2, cy - 29); ctx.stroke();
 
+  /* the hat, if he has bought one */
+  if (owned("hat")) {
+    ctx.save();
+    ctx.translate(-3, cy - 27);
+    ctx.rotate(-0.08);
+    ctx.fillStyle = "#5c6b4b";
+    ctx.beginPath(); ctx.ellipse(3, 3.4, 15.5, 4.4, 0.04, 0, 6.2832); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-11.5, 2.6);
+    ctx.quadraticCurveTo(-13, -7.5, 0, -8.6);
+    ctx.quadraticCurveTo(13, -7.5, 11.5, 2.6);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#48553a"; ctx.fillRect(-11.5, -0.4, 23, 2.4);
+    ctx.fillStyle = "#6d7a58";
+    ctx.beginPath(); ctx.ellipse(0, -7.6, 6.5, 1.6, 0, 0, 6.2832); ctx.fill();
+    ctx.restore();
+  }
+
   /* wee feet under the heap */
   var step = walking ? Math.sin(t * 9 + p.bob) * 2.5 : 0;
   for (var f = 0; f < 2; f++) {
@@ -1568,6 +1762,79 @@ function drawWeather(t) {
   }
 }
 
+function drawHomeThings(t) {
+  var nx = SPOTS.nest.x;
+  var gy = groundAt(nx);
+  if (owned("cushion")) {
+    ctx.save();
+    ctx.fillStyle = "#7a463c";
+    ctx.beginPath(); ctx.ellipse(nx, gy - 3, 29, 9.5, 0, 0, 6.2832); ctx.fill();
+    ctx.fillStyle = "#a86a55";
+    ctx.beginPath(); ctx.ellipse(nx, gy - 5, 24, 7.2, 0, 0, 6.2832); ctx.fill();
+    ctx.strokeStyle = "rgba(246,228,198,0.38)"; ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.ellipse(nx, gy - 5.4, 20, 5.4, 0, 0, 6.2832); ctx.stroke();
+    ctx.restore();
+  }
+  if (owned("lamp")) {
+    var lx2 = nx + 96;
+    ctx.save();
+    ctx.fillStyle = "#2f2820";
+    ctx.beginPath(); ctx.ellipse(lx2, gy - 1, 8, 3, 0, 0, 6.2832); ctx.fill();
+    ctx.fillStyle = "#3b3228"; ctx.fillRect(lx2 - 1.5, gy - 60, 3, 60);
+    ctx.fillStyle = "#c9a24a";
+    ctx.beginPath();
+    ctx.moveTo(lx2 - 9, gy - 60);
+    ctx.lineTo(lx2 + 9, gy - 60);
+    ctx.lineTo(lx2 + 5.5, gy - 71);
+    ctx.lineTo(lx2 - 5.5, gy - 71);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#e8c877";
+    ctx.beginPath(); ctx.ellipse(lx2, gy - 58.5, 6, 2, 0, 0, 6.2832); ctx.fill();
+    if (lightLevel() < 0.9) {
+      var gl = ctx.createRadialGradient(lx2, gy - 58, 3, lx2, gy - 58, 90);
+      gl.addColorStop(0, "rgba(255,206,120,0.34)");
+      gl.addColorStop(1, "rgba(255,206,120,0)");
+      ctx.fillStyle = gl;
+      ctx.beginPath(); ctx.arc(lx2, gy - 58, 90, 0, 6.2832); ctx.fill();
+    }
+    ctx.restore();
+  }
+  /* the jar by the nest: his purse, made visible */
+  var jx = nx - 48;
+  var fill = clamp(S.money.coins / 500, 0, 1);
+  ctx.save();
+  ctx.fillStyle = "rgba(210,225,220,0.14)";
+  ctx.strokeStyle = "rgba(230,240,235,0.45)"; ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(jx - 7, gy - 4);
+  ctx.lineTo(jx - 8, gy - 22);
+  ctx.quadraticCurveTo(jx, gy - 26, jx + 8, gy - 22);
+  ctx.lineTo(jx + 7, gy - 4);
+  ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  if (fill > 0) {
+    ctx.fillStyle = "#d8b45e";
+    var h = 15 * fill;
+    ctx.beginPath(); ctx.rect(jx - 6.2, gy - 5 - h, 12.4, h); ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawMoneyFx() {
+  if (!S.money || !S.money.fx.length) return;
+  ctx.save();
+  ctx.textAlign = "center";
+  for (var i = 0; i < S.money.fx.length; i++) {
+    var f = S.money.fx[i];
+    var k = clamp(f.age / f.life, 0, 1);
+    ctx.globalAlpha = Math.max(0, 1 - k * k);
+    ctx.fillStyle = "#f0cf7a";
+    ctx.font = "600 13px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.fillText(f.text, f.x, f.y - k * 26);
+  }
+  ctx.restore();
+}
+
 function drawFrame(t, dt) {
   ctx.clearRect(0, 0, W, H);
   drawSky(t);
@@ -1583,11 +1850,13 @@ function drawFrame(t, dt) {
   drawPiles();
   drawBalls();
   drawCritters(t);
+  drawHomeThings(t);
   for (var i = 0; i < S.pets.length; i++) {
     var p = S.pets[i];
     if (p.kind === "cat") drawCat(p, t); else drawHaggis(p, t);
   }
   drawNotes();
+  drawMoneyFx();
   drawWeather(t);
 
   /* dusk warmth + vignette */
@@ -1765,8 +2034,23 @@ function onPointer(e) {
 }
 
 /* ---------- painting the page ------------------------------------------ */
+function renderPurse() {
+  var el = $("purse");
+  if (!el) return;
+  var m = S.money;
+  var note, goal;
+  if (!m.known) note = "he has not thought about money yet.";
+  else if (!m.jobs.length) note = "he has not earned any yet.";
+  else note = "last: " + m.jobs[0].job + " &middot; +" + moneyText(m.jobs[0].coins);
+  var it = nextItem();
+  goal = it ? "saving for " + it.name + " (" + moneyText(it.price) + ")" : "he has bought everything he wanted.";
+  el.innerHTML = "<b>" + moneyText(m.coins) + "</b> &middot; " + note +
+    "<br><span class=dim>" + goal + "</span>";
+}
+
 function renderAll() {
   renderMeters();
+  renderPurse();
   renderMemory();
   renderJournal();
   renderLog();
@@ -1931,6 +2215,7 @@ function showAwayModal() {
     if (a.watch) bits.push("watched the sky");
     if (a.sing) bits.push("sang");
     if (a.explore) bits.push("wandered about");
+      if (a.earn) bits.push("earned " + moneyText(a.coins) + " at odd jobs");
     html += "<p>you were gone for " + real + ". the world did not stop: it got through " + (days > 0 ? num(days) + " day" + (days > 1 ? "s" : "") : "most of a day") + " on its own.</p>";
     var who = S.pets.length > 1 ? S.pets.map(function (x) { return x.name; }).join(" and ") : p.name;
     html += "<p>in that time " + who + " " + (bits.length ? bits.join(", ") : "mostly sat still") + ".</p>";
@@ -1967,11 +2252,16 @@ function frame(now) {
       if (!p.plan && !p.asleep && mouse.over && Math.abs(mouse.x - p.x) < 240) p.face = mouse.x > p.x ? 1 : -1;
     }
   }
+  for (var q = S.money.fx.length - 1; q >= 0; q--) {
+    S.money.fx[q].age += dtReal;
+    if (S.money.fx[q].age > S.money.fx[q].life) S.money.fx.splice(q, 1);
+  }
   drawFrame(tsec, dtReal);
   updateBubble();
   if (now - lastUiPaint > 400) {
     lastUiPaint = now;
     renderMeters();
+    renderPurse();
     syncClock();
     renderMemory();
   }
