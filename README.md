@@ -1,14 +1,16 @@
 # hamish, a pet that lives
 
-A small painted world and a haggis in it with a mind of his own. No dialogue tree, no script, no server: five wants, a fading memory, a diary, and a day that keeps running without you.
+A small painted world and a haggis in it with a mind of his own. No dialogue tree, no script, no server: five wants, a fading memory, a diary, and a day that keeps running without you. There is also a first look at the same hillside in three dimensions.
 
 Hamish is a haggis, the mythical Scottish animal: a round shaggy heap of fur with wee feet, soft ears and a snout. He lives on a hillside with a tree, a pond, a feeder and a cottage he has never gone inside.
 
-This is the static-site build. Open `index.html` in a browser and it works. No build step, no dependencies, no keys.
+This is the static-site build. Open `index.html` in a browser and it works. No build step and no keys. The painted world has no dependencies; the 3D hillside uses a vendored copy of three.js r160 (MIT).
 
 ```
 index.html      the front door (a painted hillside, in SVG)
-world.html      the world itself: canvas, mind, diary, everything inline
+world.html      the painted world: canvas, mind, diary, everything inline
+world3d.html   the 3d hillside, a first look (three.js, vendored)
+vendor/          three.module.js, three.js r160, MIT
 adopt.html      the plans and the checkout
 api/worker.js   stripe checkout + entitlement, one dependency-free worker
 api/wrangler.toml
@@ -20,6 +22,12 @@ README.md
 A hill, a tree with a nest under it, a pond, a warm rock, a feeder, a cottage with one lit window, and a bit of weather. Time runs at **one game-minute per real second** at 1×, so a day passes in about twenty-four minutes; 8× and 30× are there for watching a week happen.
 
 Things you can put in it: seeds, a ball, a bell. Your hand pets whoever is closest. Nothing is a menu. Hamish decides whether any of it matters.
+
+## the 3d hillside
+
+`world3d.html` is a first look at the hillside as an actual place: a low-poly island, a cottage, a pond, pines, nesting birds, long shadows, and a haggis you can watch from any angle. Drag to look around, scroll to move closer, click the grass to send him somewhere, click him to pet him. Drag the seeds, ball or bell buttons to drop something. 1x and 8x still work.
+
+It is a **separate prototype**, with its own save (`hamish.world3d.v1`). The mind here is the simpler one: food, rest, play, company, a small diary and autonomous choices. The purse, the shop, talking to him and the offline catch-up are still only in the painted world. The plan is to move them across once the look is right.
 
 ## the mind
 
