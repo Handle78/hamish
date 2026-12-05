@@ -1,0 +1,13 @@
+name = "hamish-payments"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+# secrets, never plain vars:
+#   wrangler secret put STRIPE_SECRET_KEY
+#   wrangler secret put STRIPE_PRICE_MONTHLY
+#   wrangler secret put STRIPE_PRICE_YEARLY
+#   wrangler secret put APP_URL
+#   wrangler secret put STRIPE_WEBHOOK_SECRET   (optional)
+
+[observability]
+enabled = true

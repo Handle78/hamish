@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>adopt a companion &middot; hamish</title>
+<meta name="description" content="the world is free. a second animal costs a little. how the companion plan works, and how the payment is wired.">
+<style>
+:root{--paper:#f6f2e8;--ink:#222;--soft:#6f665a;--line:#ded3bd;--warm:#985c1e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;line-height:1.6;font-size:14px}
+main{max-width:720px;margin:0 auto;padding:36px 20px 72px}
+a{color:var(--warm)}
+h1{font-weight:normal;font-size:26px;margin:0}
+.kicker{color:var(--soft);margin:2px 0 24px;font-size:13px}
+h2{font-weight:normal;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);margin:34px 0 10px}
+h3{font-weight:normal;font-size:14px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:64ch}
+pre{background:#efe6d4;border:1px solid var(--line);border-radius:8px;padding:12px;font-size:12px;overflow:auto;line-height:1.55}
+code{font-family:inherit;background:#efe6d4;border-radius:3px;padding:1px 4px;font-size:12.5px}
+pre code{background:none;padding:0}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:6px 0 8px}
+.plan{border:1px solid var(--line);border-radius:12px;padding:18px;background:#fbf7ee;display:flex;flex-direction:column;gap:8px}
+.plan.feature{background:#fff8e8;border-color:#d8c39a}
+.price{font-size:24px;letter-spacing:-.02em}
+.price span{font-size:12px;color:var(--soft);letter-spacing:0}
+.plan p{font-size:12.5px;color:#4a4238;margin:0;flex:1}
+.btn{display:inline-block;text-decoration:none;font:inherit;font-size:13px;padding:9px 14px;border-radius:7px;border:1px solid var(--ink);color:var(--paper);background:var(--ink);cursor:pointer;text-align:center}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line);cursor:pointer}
+.btn:hover{opacity:.88}
+.btn[disabled]{opacity:.45;cursor:default}
+#status{border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:12.5px;background:#fbf7ee;color:#4a4238}
+#status b{font-weight:normal;color:var(--warm)}
+ul.plain{list-style:none;padding:0;margin:0}
+ul.plain li{padding:8px 0;border-bottom:1px solid #e7dcc8;font-size:13px}
+ul.plain li:last-child{border:0}
+ul.plain b{font-weight:normal;color:var(--soft)}
+.back{font-size:12px;color:var(--soft)}
+.modal{position:fixed;inset:0;background:rgba(30,26,20,.55);display:flex;align-items:center;justify-content:center;padding:18px;z-index:9}
+.modal[hidden]{display:none}
+.modal .card{background:var(--paper);border-radius:14px;padding:22px;max-width:440px;width:100%;box-shadow:0 30px 70px -20px rgba(0,0,0,.5);max-height:86vh;overflow:auto}
+.modal .card h2{margin-top:0}
+.modal .card .row{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.modal .card .row .btn{flex:1}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--soft);font-size:12px;display:flex;gap:16px;flex-wrap:wrap}
+@media (max-width:640px){.plans{grid-template-columns:1fr}h1{font-size:22px}}
+</style></head>
+<body><main>
+<p class="back"><a href="./">&larr; hamish</a> &middot; <a href="./world.html">the world</a></p>
+<h1>a companion</h1>
+<p class="kicker">one animal is free. a second one costs a little.</p>
+
+<p>The world and hamish are free, and stay free. The companion plan puts a second animal into the same world: a cat called dot, with her own wants, her own memory and her own habit of sleeping in the nest at the wrong time of day.</p>
+<p>They share the weather. They share the pond. They will sometimes want the same patch of sun.</p>
+
+<div class="plans">
+  <div class="plan">
+    <h3>the world</h3>
+    <div class="price">&pound;0</div>
+    <p>one animal, the whole hillside, the diary, the memory, the offline day. no account.</p>
+    <a class="btn ghost" href="./world.html">go into the world</a>
+  </div>
+  <div class="plan feature">
+    <h3>companion</h3>
+    <div class="price">&pound;4 <span>/ month</span></div>
+    <p>a second animal arrives: dot the cat. separate wants, separate diary memory, same nest, same rain. cancel whenever.</p>
+    <button class="btn" data-buy="monthly">adopt for &pound;4 a month</button>
+    <button class="btn ghost" data-buy="yearly">or &pound;36 a year (three months free)</button>
+  </div>
+</div>
+
+<h2>your part of it</h2>
+<div id="status">checking&hellip;</div>
+
+<h2>what arrives</h2>
+<ul class="plain">
+  <li><b>a cat</b> who will walk to the feeder in exactly the same way as hamish, and then lie down next to him.</li>
+  <li><b>a second memory</b> that fills itself in at night, about different things.</li>
+  <li><b>a different rhythm</b>: she sleeps more, plays less, and is harder to move in the rain.</li>
+  <li><b>nothing you have to do.</b> she is not a second pet to feed. she lives in the world the same way he does.</li>
+</ul>
+
+<h2>how the payment is wired</h2>
+<p>This page is a static site, so the money part runs in two small halves. Everything below is in the repository, ready to point at your own Stripe account.</p>
+<p><b>1. the page</b> asks your checkout service for a session and sends the browser there.</p>
+<pre><code>// top of world.html and adopt.html
+var PETWORLD = {
+  apiBase: "https://hamish-payments.your-name.workers.dev",
+  checkout: { monthly: "", yearly: "" }  // optional stripe links
+};</code></pre>
+<p><b>2. the worker</b> creates the Stripe Checkout session, and later checks with Stripe that it was actually paid before it unlocks anything. Its secret key never reaches the browser.</p>
+<pre><code>wrangler secret put STRIPE_SECRET_KEY
+wrangler secret put STRIPE_PRICE_MONTHLY
+wrangler secret put STRIPE_PRICE_YEARLY
+wrangler secret put APP_URL
+wrangler deploy -c api/wrangler.toml</code></pre>
+<p><b>3. coming back</b> from Stripe lands on the world with <code>?session_id=cs_...</code>. The page asks the worker whether that session is paid, gets back a plan and an expiry, and the cat moves in.</p>
+<p>No keys configured? The buttons run a demo checkout instead, and you can simulate a purchase to see exactly what the buyer sees. See <a href="./README.md">README.md</a> for the whole flow, including the Stripe Payment Link shortcut.</p>
+
+<footer>
+  <a href="./">index</a>
+  <a href="./world.html">the world</a>
+  <a href="#" id="forget">forget a demo purchase</a>
+</footer>
+</main>
+
+<div class="modal" id="modal" hidden><div class="card" id="card"></div></div>
+
+<script>
+var PETWORLD = window.PETWORLD || { apiBase: "", checkout: { monthly: "", yearly: "" } };
+var ENT_KEY = "hamish.pet.ent";
+var PRICE = { monthly: 4, yearly: 36 };
+function $(id) { return document.getElementById(id); }
+function getEnt() {
+  try {
+    var e = JSON.parse(localStorage.getItem(ENT_KEY) || "null");
+    if (!e || !e.plan) return null;
+    if (e.expires && e.expires * 1000 < Date.now()) return null;
+    return e;
+  } catch (err) { return null; }
+}
+function setEnt(plan, expires, ref) {
+  localStorage.setItem(ENT_KEY, JSON.stringify({ plan: plan, expires: expires || null, ref: ref || "", at: Date.now() }));
+}
+function renderStatus() {
+  var e = getEnt();
+  var el = $("status");
+  var plan = null;
+  if (e) plan = e.plan;
+  if (plan) {
+    var until = e.expires ? new Date(e.expires * 1000).toLocaleDateString() : "no fixed end";
+    el.innerHTML = "<b>the companion plan is active.</b> dot is already moving in. " +
+      (e.ref ? "receipt: " + String(e.ref).slice(0, 18) + "&hellip; " : "this one was simulated. ") +
+      "renews or ends " + until + ". <a href=\"./world.html\">go and meet her</a>.";
+  } else {
+    el.innerHTML = PETWORLD.apiBase || (PETWORLD.checkout && PETWORLD.checkout.monthly) ?
+      "no companion yet. the buttons above open stripe checkout; nothing is charged until you finish there." :
+      "<b>demo mode.</b> no stripe keys are configured on this build, so the buttons walk you through a pretend checkout and explain where the real one plugs in. <a href=\"#wiring\">below</a> is the wiring.";
+  }
+  var btns = document.querySelectorAll("[data-buy]");
+  for (var i = 0; i < btns.length; i++) btns[i].disabled = !!plan;
+}
+function openModal(html) { $("card").innerHTML = html; $("modal").hidden = false; }
+function closeModal() { $("modal").hidden = true; }
+$("modal").addEventListener("click", function (e) { if (e.target === $("modal")) closeModal(); });
+window.closeModal = closeModal;
+
+function buy(cycle) {
+  var btn = document.querySelector("[data-buy=" + cycle + "]");
+  if (btn) btn.disabled = true;
+  $("status").textContent = "opening checkout\u2026";
+  var api = String(PETWORLD.apiBase || "").replace(/\/$/, "");
+  if (api) {
+    fetch(api + "/checkout", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ plan: cycle })
+    }).then(function (r) { return r.json(); }).then(function (data) {
+      if (!data || !data.url) throw new Error((data && data.error) || "no redirect");
+      window.location.href = data.url;
+    }).catch(function (err) {
+      demoCheckout(cycle, "the checkout service said: " + err.message);
+    });
+    return;
+  }
+  if (PETWORLD.checkout && PETWORLD.checkout[cycle]) {
+    window.location.href = PETWORLD.checkout[cycle];
+    return;
+  }
+  demoCheckout(cycle, "no checkout is wired up on this build.");
+}
+
+function demoCheckout(cycle, why) {
+  var price = PRICE[cycle] || 4;
+  var period = cycle === "yearly" ? "a year" : "a month";
+  renderStatus();
+  openModal(
+    "<h2>demo checkout</h2>" +
+    "<p style=\"color:#6f665a;font-size:12.5px\">" + why + "</p>" +
+    "<p>The buyer would now be on stripe, paying &pound;" + price + " for " + period + ". " +
+    "Nothing is charged here. If you press the button below the page pretends the payment worked, so you can see the rest of the flow.</p>" +
+    "<div class=row><button class=btn id=sim>simulate a paid checkout</button><button class=btn ghost onclick=window.closeModal()>not now</button></div>"
+  );
+  $("sim").addEventListener("click", function () {
+    var secs = cycle === "yearly" ? 365 * 86400 : 30 * 86400;
+    setEnt("companion", Math.floor(Date.now() / 1000) + secs, "demo_" + cycle);
+    closeModal();
+    renderStatus();
+    openModal(
+      "<h2>welcome, companion</h2>" +
+      "<p>dot has moved into the world. she is a cat, so she will spend the first hour finding a place to sleep and then refuse to move.</p>" +
+      "<div class=row><a class=btn href=\"./world.html\">go and meet her</a><button class=btn ghost onclick=window.closeModal()>later</button></div>"
+    );
+  });
+}
+
+function checkReturn() {
+  var sid = null;
+  try { sid = new URL(window.location.href).searchParams.get("session_id"); } catch (e) {}
+  if (!sid) { renderStatus(); return; }
+  var api = String(PETWORLD.apiBase || "").replace(/\/$/, "");
+  if (!api) {
+    openModal("<h2>back from stripe</h2><p>this build has no checkout service configured, so there is nothing to verify the session against. " +
+      "in a wired build, <code>?session_id=" + sid.slice(0, 14) + "...</code> would be checked with stripe here.</p><div class=row><button class=btn onclick=window.closeModal()>ok</button></div>");
+    renderStatus();
+    return;
+  }
+  $("status").textContent = "checking the payment with stripe\u2026";
+  fetch(api + "/entitlement?session=" + encodeURIComponent(sid))
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      if (data && data.plan) {
+        setEnt(data.plan, data.expires, sid);
+        renderStatus();
+        openModal("<h2>the companion is here</h2><p>dot has moved in. go and watch her work out what the world is for.</p><div class=row><a class=btn href=\"./world.html\">go and meet her</a></div>");
+      } else {
+        renderStatus();
+        openModal("<h2>not confirmed</h2><p>stripe did not confirm a paid session for that reference. " +
+          "if you were charged, keep the receipt and try again in a minute.</p><div class=row><button class=btn onclick=window.closeModal()>ok</button></div>");
+      }
+    })
+    .catch(function () { renderStatus(); });
+}
+
+var buys = document.querySelectorAll("[data-buy]");
+for (var i = 0; i < buys.length; i++) {
+  buys[i].addEventListener("click", function () { buy(this.getAttribute("data-buy")); });
+}
+$("forget").addEventListener("click", function (e) {
+  e.preventDefault();
+  if (!getEnt()) { renderStatus(); return; }
+  openModal("<h2>forget it?</h2><p>this only removes the local unlock on this browser. it does not cancel anything with stripe.</p>" +
+    "<div class=row><button class=btn id=forget-yes>remove it here</button><button class=btn ghost onclick=window.closeModal()>keep it</button></div>");
+  $("forget-yes").addEventListener("click", function () {
+    localStorage.removeItem(ENT_KEY);
+    closeModal();
+    renderStatus();
+    openModal("<p>done. the cat has gone back to wherever cats wait.</p><div class=row><button class=btn onclick=window.closeModal()>ok</button></div>");
+  });
+});
+checkReturn();
+</script>
+</body></html>

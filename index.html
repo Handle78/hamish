@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hamish, a pet that lives</title>
+<meta name="description" content="a small painted world with a haggis in it, who wants things, remembers them, and lives whether or not you are watching.">
+<style>
+:root{--paper:#f6f2e8;--ink:#222;--soft:#6f665a;--line:#ded3bd;--warm:#985c1e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;line-height:1.6;font-size:14px}
+main{max-width:720px;margin:0 auto;padding:28px 20px 72px}
+a{color:var(--warm)}
+h1{font-weight:normal;font-size:26px;margin:0;letter-spacing:.01em}
+.top{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--soft);margin-bottom:26px}
+.top .mark{color:var(--ink);font-size:13px;letter-spacing:.04em}
+.top nav a{margin-left:14px;text-decoration:none;color:var(--soft)}
+.top nav a:hover{color:var(--warm)}
+.kicker{color:var(--soft);margin:2px 0 22px;font-size:13px}
+h2{font-weight:normal;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);margin:34px 0 8px}
+h3{font-weight:normal;font-size:13px;margin:0 0 4px}
+p{margin:0 0 12px;max-width:64ch}
+.hero{width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--line);margin:6px 0 20px;background:#ece2ce}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 4px}
+.btn{display:inline-block;text-decoration:none;font-size:13px;padding:9px 16px;border-radius:7px;border:1px solid var(--ink);color:var(--paper);background:var(--ink)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:hover{opacity:.86}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 26px;margin-top:10px}
+.grid p{font-size:13px;color:#3b352e;margin:0}
+ul.plain{list-style:none;padding:0;margin:0}
+ul.plain li{padding:9px 0;border-bottom:1px solid #e7dcc8;font-size:13px}
+ul.plain li:last-child{border:0}
+ul.plain b{font-weight:normal;color:var(--soft)}
+.quote{border-left:2px solid var(--line);padding-left:14px;color:#4a4238;font-size:13px;margin:18px 0}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--soft);font-size:12px;display:flex;gap:16px;flex-wrap:wrap}
+.note{font-size:12px;color:var(--soft)}
+@media (max-width:640px){.grid{grid-template-columns:1fr}h1{font-size:22px}}
+</style></head>
+<body><main>
+<div class="top"><span class="mark">hamish</span><nav><a href="./world.html">the world</a><a href="./adopt.html">adopt</a></nav></div>
+
+<h1>a pet that lives</h1>
+<p class="kicker">a haggis &middot; a small painted world &middot; no instructions</p>
+
+<svg class="hero" viewBox="0 0 1024 400" role="img" aria-label="a painted hillside at dusk: a tree with a nest, a pond, a cottage with one lit window, and a small shaggy haggis on the grass">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfd6d8"/><stop offset=".5" stop-color="#efe1c8"/><stop offset="1" stop-color="#f3d9b8"/></linearGradient>
+    <radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6df"/><stop offset="1" stop-color="#f6dfb4" stop-opacity="0"/></radialGradient>
+    <radialGradient id="fur" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#d2a66a"/><stop offset=".55" stop-color="#b3834c"/><stop offset="1" stop-color="#7b5732"/></radialGradient>
+  </defs>
+  <rect width="1024" height="400" fill="url(#sky)"/>
+  <circle cx="760" cy="96" r="120" fill="url(#sun)"/>
+  <circle cx="760" cy="96" r="30" fill="#fff8e8"/>
+  <path d="M0 246 C120 206 232 236 336 258 C470 286 590 236 700 250 C820 266 930 240 1024 254 L1024 400 L0 400 Z" fill="#a9b79a"/>
+  <path d="M0 286 C140 260 280 296 420 288 C600 278 760 300 900 284 C950 278 990 282 1024 288 L1024 400 L0 400 Z" fill="#8fa681"/>
+  <path d="M0 300 C160 292 300 304 480 300 C680 294 840 306 1024 300 L1024 400 L0 400 Z" fill="#748c69"/>
+  <path d="M0 330 C300 322 700 336 1024 328 L1024 400 L0 400 Z" fill="#5f7a5d"/>
+  <path d="M-10 352 C260 342 640 360 1034 346" stroke="#e0c9a2" stroke-width="16" fill="none" opacity=".25" stroke-linecap="round"/>
+  <!-- tree -->
+  <path d="M232 336 C226 292 236 262 244 232" stroke="#6a4b33" stroke-width="16" fill="none" stroke-linecap="round"/>
+  <path d="M240 264 C266 252 282 240 292 226" stroke="#6a4b33" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <g fill="#47604a">
+    <ellipse cx="196" cy="206" rx="64" ry="48"/><ellipse cx="266" cy="188" rx="70" ry="54"/><ellipse cx="320" cy="216" rx="52" ry="42"/><ellipse cx="248" cy="158" rx="50" ry="40"/>
+  </g>
+  <ellipse cx="200" cy="176" rx="34" ry="16" fill="#5d7a5a" opacity=".6"/>
+  <!-- nest -->
+  <ellipse cx="216" cy="332" rx="30" ry="10" fill="#8a6641"/><ellipse cx="216" cy="329" rx="21" ry="6" fill="#5f4529"/>
+  <!-- pond -->
+  <ellipse cx="520" cy="330" rx="98" ry="20" fill="#4f7375"/>
+  <ellipse cx="520" cy="328" rx="88" ry="15" fill="#6f9794"/>
+  <ellipse cx="500" cy="324" rx="34" ry="4" fill="#cfe0d8" opacity=".5"/>
+  <!-- cottage -->
+  <rect x="812" y="268" width="150" height="70" fill="#d9c7a6"/>
+  <path d="M798 272 L887 220 L976 272 Z" fill="#a8654a"/>
+  <rect x="930" y="238" width="12" height="26" fill="#9b6a50"/>
+  <rect x="846" y="288" width="26" height="22" fill="#f2c682"/>
+  <rect x="884" y="288" width="26" height="22" fill="#f2c682"/>
+  <rect x="874" y="308" width="26" height="30" fill="#6b4f36"/>
+  <!-- feeder -->
+  <line x1="700" y1="338" x2="700" y2="272" stroke="#7a6a52" stroke-width="4"/>
+  <path d="M672 272 L660 246 L740 246 L728 272 Z" fill="#a08a66"/>
+  <!-- hamish -->
+  <g transform="translate(470 316) scale(1.35)">
+    <ellipse cx="2" cy="34" rx="38" ry="7" fill="#2c3a2b" opacity=".22"/>
+    <path d="M-16 30 l-2 7 M-10 31 l0 7 M8 31 l2 7 M14 30 l2 6" stroke="#3b2b1d" stroke-width="2.6" stroke-linecap="round"/>
+    <ellipse cx="-14" cy="-46" rx="7" ry="9" fill="#a87a45" transform="rotate(-22 -14 -46)"/>
+    <ellipse cx="-14" cy="-46" rx="3.6" ry="5" fill="#8a5c3e" transform="rotate(-22 -14 -46)"/>
+    <ellipse cx="7" cy="-48" rx="7" ry="9.4" fill="#a87a45" transform="rotate(16 7 -48)"/>
+    <ellipse cx="7" cy="-48" rx="3.4" ry="5" fill="#8a5c3e" transform="rotate(16 7 -48)"/>
+    <path d="M26.7,-22.0L26.2,-18.4L25.3,-14.9L24.2,-11.5L22.5,-8.2L20.2,-5.4L17.2,-3.1L13.8,-1.6L10.2,-0.8L6.7,-0.2L3.4,0.5L0.0,1.3L-3.7,2.2L-7.6,2.6L-11.6,2.2L-15.3,0.6L-18.3,-2.0L-20.4,-5.2L-21.9,-8.6L-23.0,-12.0L-23.9,-15.3L-24.8,-18.6L-25.3,-22.0L-25.3,-25.5L-24.6,-28.8L-23.1,-32.0L-21.2,-34.9L-19.1,-37.7L-16.8,-40.5L-14.3,-43.2L-11.4,-45.7L-7.9,-47.6L-4.0,-48.4L-0.0,-48.1L3.7,-46.7L7.0,-44.8L10.0,-42.8L12.8,-41.0L15.8,-39.3L18.9,-37.5L21.9,-35.3L24.3,-32.6L26.0,-29.2L26.7,-25.6L26.7,-22.0Z" fill="#8a5f35"/>
+    <circle cx="0" cy="-22" r="25" fill="url(#fur)"/>
+    <g fill="none" stroke-linecap="round" opacity=".9">
+      <path d="M25.4 -19.6 q2.0 -1.4 3.3 -2.3" stroke="#d5ab72" stroke-width="1.6"/>
+      <path d="M24.0 -13.9 q3.5 0.9 5.8 1.4" stroke="#b4854d" stroke-width="2.0"/>
+      <path d="M21.3 -8.7 q2.2 4.2 3.7 7.1" stroke="#8c6238" stroke-width="2.4"/>
+      <path d="M17.3 -4.2 q2.6 1.5 4.3 2.5" stroke="#a1713f" stroke-width="1.6"/>
+      <path d="M12.3 -0.8 q0.9 4.1 1.4 6.9" stroke="#d5ab72" stroke-width="2.0"/>
+      <path d="M6.6 1.4 q1.7 1.7 2.8 2.9" stroke="#b4854d" stroke-width="2.4"/>
+      <path d="M0.5 2.2 q-0.3 3.6 -0.5 6.0" stroke="#8c6238" stroke-width="1.6"/>
+      <path d="M-5.6 1.6 q2.2 4.3 3.7 7.1" stroke="#a1713f" stroke-width="2.0"/>
+      <path d="M-11.4 -0.3 q-1.1 2.8 -1.8 4.7" stroke="#d5ab72" stroke-width="2.4"/>
+      <path d="M-16.5 -3.5 q-3.9 1.5 -6.5 2.5" stroke="#b4854d" stroke-width="1.6"/>
+      <path d="M-20.7 -7.8 q-1.4 1.9 -2.4 3.2" stroke="#8c6238" stroke-width="2.0"/>
+      <path d="M-23.6 -12.9 q-3.6 0.3 -6.0 0.5" stroke="#a1713f" stroke-width="2.4"/>
+      <path d="M-25.2 -18.6 q-3.8 2.9 -6.4 4.8" stroke="#d5ab72" stroke-width="1.6"/>
+      <path d="M-25.4 -24.4 q-2.9 -0.6 -4.9 -1.0" stroke="#b4854d" stroke-width="2.0"/>
+      <path d="M-24.0 -30.1 q-3.9 1.5 -6.6 2.5" stroke="#8c6238" stroke-width="2.4"/>
+      <path d="M-21.3 -35.3 q-2.1 -1.1 -3.5 -1.9" stroke="#a1713f" stroke-width="1.6"/>
+      <path d="M-17.3 -39.8 q-0.9 -3.5 -1.5 -5.8" stroke="#d5ab72" stroke-width="2.0"/>
+      <path d="M-12.3 -43.2 q-3.5 -3.3 -5.8 -5.5" stroke="#b4854d" stroke-width="2.4"/>
+      <path d="M-6.6 -45.4 q0.1 -3.0 0.2 -5.0" stroke="#8c6238" stroke-width="1.6"/>
+      <path d="M-0.5 -46.2 q-2.1 -3.6 -3.5 -6.1" stroke="#a1713f" stroke-width="2.0"/>
+      <path d="M5.6 -45.6 q0.8 -2.3 1.3 -3.8" stroke="#d5ab72" stroke-width="2.4"/>
+      <path d="M11.4 -43.7 q-0.8 -3.5 -1.4 -5.8" stroke="#b4854d" stroke-width="1.6"/>
+      <path d="M16.5 -40.5 q2.7 -4.0 4.5 -6.6" stroke="#8c6238" stroke-width="2.0"/>
+      <path d="M20.7 -36.2 q3.0 -0.4 5.0 -0.6" stroke="#a1713f" stroke-width="2.4"/>
+      <path d="M23.6 -31.1 q3.3 -2.7 5.4 -4.4" stroke="#d5ab72" stroke-width="1.6"/>
+      <path d="M25.2 -25.4 q2.4 0.4 3.9 0.6" stroke="#b4854d" stroke-width="2.0"/>
+    </g>
+    <g stroke="#d5ab72" stroke-width="1.4" fill="none" opacity=".55">
+      <path d="M-18 -12 q-4 -6 1 -10"/><path d="M-19 -26 q-5 -3 -3 -9"/><path d="M-10 -40 q2 -6 7 -5"/><path d="M9 -40 q6 -3 8 2"/>
+      <path d="M-4 -2 q-5 4 -2 9"/><path d="M16 -2 q5 2 4 8"/><path d="M-22 -34 q-5 0 -6 5"/>
+    </g>
+    <ellipse cx="12" cy="-15" rx="14" ry="11" fill="#e2bf8d"/>
+    <ellipse cx="12" cy="-19" rx="9" ry="5" fill="#f0d6aa" opacity=".7"/>
+    <circle cx="1" cy="-27" r="4.2" fill="#241c14"/><circle cx="2.4" cy="-28.4" r="1.3" fill="#fffaf0"/>
+    <circle cx="14" cy="-28" r="3.7" fill="#241c14"/><circle cx="15.2" cy="-29.2" r="1.1" fill="#fffaf0"/>
+    <path d="M17 -14 q4 -1 6 1 q-2 3 -5 2 q-1 -1 -1 -3 Z" fill="#2a211a"/>
+    <path d="M18 -10 q-1 3 -4 3" stroke="#3a2a1c" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <g stroke="#f6e8ce" stroke-width="1" opacity=".55">
+      <path d="M24 -13 q8 -3 14 -7"/><path d="M24 -10 q9 0 16 -1"/><path d="M23 -7 q7 3 12 5"/>
+    </g>
+    <path d="M-8 -44 q-2 -7 4 -8 M-3 -46 q0 -7 5 -7" stroke="#d5ab72" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </g>
+  <g stroke="#3f5a3c" stroke-width="1.4" opacity=".8">
+    <path d="M120 360 q2 -12 0 -20"/><path d="M126 362 q6 -10 10 -16"/><path d="M600 366 q-2 -12 0 -22"/><path d="M606 368 q6 -10 9 -18"/><path d="M340 374 q2 -10 0 -18"/><path d="M346 376 q5 -8 9 -14"/>
+  </g>
+</svg>
+
+<p>There is a small world with a haggis in it. Hamish is not waiting for you. He has a nest under the tree, a pond he keeps falling into, a feeder, and a cottage he has never gone inside.</p>
+<p>He gets hungry, sleepy, curious, and lonely in a small way. He remembers the afternoon he spent drawing with a stick. When you close the tab, the day does not stop: it keeps going, and the next time you look there is a diary entry you did not write.</p>
+
+<div class="actions">
+  <a class="btn" href="./world.html">go into the world</a>
+  <a class="btn ghost" href="./adopt.html">adopt a companion</a>
+</div>
+
+<h2>what it is</h2>
+<p>A single web page: a painted hillside drawn in code, and one or two animals with a small mind each. No account, no server, no script. It runs on your phone or your laptop and saves itself where it lives.</p>
+<p>It is not a chatbot wearing a haggis. There is no line of text telling him to be quirky. There are five things he wants, a few places he knows, a memory that fades, and a habit of choosing whatever seems most worth doing at that moment.</p>
+
+<h2>what happens in it</h2>
+<div class="grid">
+  <div><h3>he wants things</h3><p>Food, rest, play, company and a clean coat. Whichever gets loudest steers him. Left alone, he builds a day out of them.</p></div>
+  <div><h3>he remembers things</h3><p>Not everything. Some moments stick: the first time he was touched, the rain, a shiny thing at the edge of the world. Those come back in his diary and when you talk to him.</p></div>
+  <div><h3>he develops preferences</h3><p>Whatever he ends up doing often, he starts to like a little more. Give him two days and the pond means something to him that the rock does not.</p></div>
+  <div><h3>he keeps going without you</h3><p>Come back later and he has lived. The page works out what he did while the world was closed, writes the diary, and shows you what you missed.</p></div>
+</div>
+
+<p class="quote">Nobody is behind the keys. The most interesting part is watching him choose something you would not have chosen for him.</p>
+
+<h2>five things</h2>
+<ul class="plain">
+  <li><b>time</b> runs at a minute a second, so a day passes in a sitting. Or run it at eight or thirty times and watch a week.</li>
+  <li><b>the hand</b> pets him. Seeds, a ball and a bell change what he wants to do next.</li>
+  <li><b>talk</b> is a small local mind by default. Point it at a model if you want him to use more words.</li>
+  <li><b>the diary</b> is written at the end of each day, by the animal, in the first person.</li>
+  <li><b>starting over</b> is allowed. It is a new animal, not the same one with amnesia.</li>
+</ul>
+
+<h2>the money part</h2>
+<p>The world is free and always will be. A second animal costs something, because a second mind is a second nest to watch. The <a href="./adopt.html">adopt page</a> has the plans, and the <a href="./README.md">readme</a> explains exactly how the payment is wired, including a demo mode that works without any keys at all.</p>
+
+<footer>
+  <span>made of canvas, monospace and stubbornness.</span>
+  <a href="./world.html">world</a>
+  <a href="./adopt.html">adopt</a>
+  <a href="https://pino-the-bird.github.io/code">after pino</a>
+</footer>
+</main></body></html>

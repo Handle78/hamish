@@ -1,0 +1,2042 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hamish, a pet that lives</title>
+<meta name="description" content="a small painted world with a haggis called hamish, who wants things, remembers them, and gets on with his day whether you are watching or not.">
+<style>
+:root{--ink:#241f1a;--paper:#f6f2e8;--warm:#e8b86d;--night:#141210;--panel:#191512;--line:#2e2823;--dim:#9a9186}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--night);color:#e8e2d6;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;line-height:1.55;-webkit-font-smoothing:antialiased}
+main{max-width:1040px;margin:0 auto;padding:26px 16px 60px}
+a{color:var(--warm)}
+h1{font-weight:normal;font-size:21px;margin:0;letter-spacing:.01em}
+h1 .dim{color:var(--dim)}
+h2{font-weight:normal;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:0 0 10px}
+h3{font-weight:normal;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:18px 0 8px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.sub{margin:4px 0 0;color:var(--dim);font-size:12.5px;max-width:60ch}
+nav{font-size:12.5px;color:var(--dim);white-space:nowrap}
+
+.stage{position:relative;border-radius:12px;overflow:hidden;background:#0e0c0a;box-shadow:0 18px 50px -18px rgba(0,0,0,.9), 0 0 0 1px #2a2520}
+canvas#scene{display:block;width:100%;height:auto;touch-action:manipulation;cursor:crosshair}
+.clock{position:absolute;left:12px;top:10px;font-size:11.5px;letter-spacing:.08em;color:#f1e9d8;background:rgba(20,18,16,.55);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(4px);padding:3px 9px;border-radius:20px;pointer-events:none}
+.bubble{position:absolute;max-width:230px;background:var(--paper);color:var(--ink);border-radius:12px;padding:7px 10px;font-size:12.5px;line-height:1.4;box-shadow:0 8px 22px -8px rgba(0,0,0,.6);pointer-events:none;transform:translate(-50%,-100%);transition:opacity .25s}
+.bubble:after{content:"";position:absolute;left:50%;bottom:-5px;width:10px;height:10px;background:var(--paper);transform:translateX(-50%) rotate(45deg);border-radius:2px}
+.bubble small{display:block;color:#8b7f6f;font-size:10px;letter-spacing:.08em;text-transform:uppercase;margin-top:2px}
+.hint{position:absolute;right:12px;bottom:10px;font-size:10.5px;color:rgba(255,255,255,.55);background:rgba(20,18,16,.45);padding:3px 8px;border-radius:20px;pointer-events:none;letter-spacing:.03em;transition:opacity .9s}
+.hint.gone{opacity:0}
+
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 0}
+button{font:inherit;font-size:12px;color:#e8e2d6;background:#1d1915;border:1px solid #3a332c;padding:6px 11px;border-radius:7px;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+button:hover{background:#262019;border-color:#4a4036}
+button.on{background:var(--warm);color:#1b1712;border-color:var(--warm)}
+button.ghost{background:transparent;color:var(--dim)}
+.spacer{flex:1}
+.seg{display:flex;border:1px solid #3a332c;border-radius:7px;overflow:hidden}
+.seg button{border:0;border-radius:0;padding:6px 9px;background:transparent}
+.seg button+button{border-left:1px solid #3a332c}
+.seg button.on{background:var(--warm);color:#1b1712}
+
+.panels{display:grid;grid-template-columns:1.05fr .95fr;gap:14px;margin-top:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-height:120px}
+.meter{display:grid;grid-template-columns:64px 1fr 34px;gap:10px;align-items:center;font-size:11.5px;margin:0 0 7px;color:var(--dim)}
+.track{height:5px;border-radius:4px;background:#2a241e;overflow:hidden}
+.fill{height:100%;border-radius:4px;background:var(--warm);transition:width .4s}
+.meter b{font-weight:normal;color:#cdbfa9;text-align:right;font-variant-numeric:tabular-nums}
+.now{margin:12px 0 0;font-size:12.5px;color:#d8ccb8;min-height:38px}
+.now em{color:var(--warm);font-style:normal}
+ul.mem{list-style:none;padding:0;margin:0;font-size:12px;color:#b8ac9a}
+ul.mem li{padding:4px 0;border-bottom:1px solid #241f1a;display:flex;gap:8px;align-items:baseline}
+ul.mem li:last-child{border:0}
+ul.mem .when{color:#6f6559;font-size:10.5px;white-space:nowrap}
+.journal-entry{border-left:2px solid #3a332c;padding:0 0 0 10px;margin:0 0 14px}
+.journal-entry .day{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#8a7f70;margin-bottom:2px}
+.journal-entry p{margin:0;font-size:12.5px;color:#cfc2ae}
+.empty{font-size:12px;color:#6f6559;font-style:italic}
+
+form.talk{display:flex;gap:6px;margin-top:8px}
+form.talk input{flex:1;min-width:0;font:inherit;font-size:12.5px;background:#100d0b;border:1px solid #3a332c;color:#e8e2d6;border-radius:7px;padding:7px 10px;outline:none}
+form.talk input:focus{border-color:var(--warm)}
+#log{font-size:12.5px;margin-top:10px;display:flex;flex-direction:column;gap:4px;max-height:150px;overflow:auto}
+#log .you{color:#8a7f70}
+#log .pet{color:#e8d7b8}
+.meta{font-size:11px;color:#6f6559;margin:10px 0 0}
+.meta a{color:#a8977c}
+
+footer{margin-top:26px;font-size:11.5px;color:#6f6559;display:flex;gap:16px;flex-wrap:wrap}
+
+.modal{position:fixed;inset:0;background:rgba(10,9,8,.78);display:flex;align-items:center;justify-content:center;padding:18px;z-index:20}
+.modal[hidden]{display:none}
+.modal .card{background:var(--paper);color:var(--ink);border-radius:14px;padding:22px;max-width:430px;width:100%;box-shadow:0 30px 80px -20px #000;max-height:86vh;overflow:auto}
+.modal .card h2{color:#8b7f6f;margin-bottom:12px}
+.modal .card p{font-size:13px;margin:0 0 10px}
+.modal .card ul{font-size:13px;margin:6px 0 14px;padding-left:18px}
+.modal .card label{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#8b7f6f;margin:12px 0 4px}
+.modal .card input{width:100%;font:inherit;font-size:12.5px;background:#fffdf7;border:1px solid #d8cdb8;border-radius:7px;padding:7px 9px;color:var(--ink)}
+.modal .card .row{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.modal .card button{background:#241f1a;color:var(--paper);border-color:#241f1a}
+.modal .card button.soft{background:transparent;color:#5c5145;border-color:#c9bda7}
+.modal .card a{color:#985c1e}
+
+@media (max-width:800px){
+  main{padding:16px 12px 40px}
+  .panels{grid-template-columns:1fr}
+  h1{font-size:18px}
+  .hint{display:none}
+  .meter{grid-template-columns:54px 1fr 30px}
+}
+@media (prefers-reduced-motion:reduce){.fill{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+  <div>
+    <h1>hamish <span class="dim">&mdash; a pet that lives</span></h1>
+    <p class="sub">a small world, and a haggis in it with things he wants. no instructions, no script. leave it running and he will have had a day without you.</p>
+  </div>
+  <nav><a href="./">index</a> &middot; <a href="./adopt.html">adopt</a></nav>
+</header>
+
+<div class="stage" id="stage">
+  <canvas id="scene" width="1024" height="576" aria-label="a small painted world with a haggis called hamish living in it"></canvas>
+  <div class="clock" id="clock">day 1 &middot; 07:30 &middot; clear</div>
+  <div class="bubble" id="bubble" hidden></div>
+  <div class="hint" id="hint">click the ground to put things down &middot; hover hamish to see what he is thinking</div>
+</div>
+
+<div class="bar">
+  <div class="seg" role="toolbar" aria-label="things you can put in the world">
+    <button data-tool="hand" class="on" title="pet hamish (1)">hand</button>
+    <button data-tool="seed" title="scatter seeds (2)">seeds</button>
+    <button data-tool="ball" title="drop a ball (3)">ball</button>
+    <button data-tool="bell" title="ring the bell (4)">bell</button>
+  </div>
+  <div class="seg" id="speeds" aria-label="how fast time runs">
+    <button data-speed="1" class="on">1&times;</button>
+    <button data-speed="8">8&times;</button>
+    <button data-speed="30">30&times;</button>
+  </div>
+  <button id="btn-pause">pause</button>
+  <div class="spacer"></div>
+  <button id="btn-away">while you were away</button>
+  <button id="btn-adopt">a companion</button>
+  <button id="btn-config" class="ghost">settings</button>
+</div>
+
+<section class="panels">
+  <div class="panel">
+    <h2>the mind</h2>
+    <div id="meters"></div>
+    <p class="now" id="now">still waking up.</p>
+    <h3>remembers</h3>
+    <ul class="mem" id="memory"><li class="empty">nothing yet. he has only just arrived.</li></ul>
+  </div>
+  <div class="panel">
+    <h2>the diary</h2>
+    <div id="journal"><p class="empty">the first page is blank. it fills itself in at the end of the day.</p></div>
+    <h3>talk to hamish</h3>
+    <form class="talk" id="talk"><input id="say" placeholder="say something to hamish&hellip;" autocomplete="off" aria-label="say something"><button type="submit">send</button></form>
+    <div id="log"></div>
+    <p class="meta" id="ai-state"></p>
+  </div>
+</section>
+
+<footer>
+  <span>built as an experiment: a world, a mind, and nothing telling it what to do next.</span>
+  <a href="./adopt.html">adopt a companion</a>
+  <a href="./">back to the index</a>
+  <a href="#" id="link-reset" style="color:#6f6559">start over</a>
+</footer>
+</main>
+
+<div class="modal" id="modal" hidden><div class="card" id="modal-card"></div></div>
+
+<script>
+/* =========================================================================
+   hamish, a pet that lives                               v1.1
+   one world, one or two animals, a handful of wants, and no script.
+
+   configure below, or leave it as it is:
+     apiBase  a checkout service (see api/worker.js and README.md)
+     ai       an OpenAI-compatible chat endpoint, if you want it to talk back
+   ========================================================================= */
+var PETWORLD = window.PETWORLD || {
+  apiBase: "",
+  checkout: { monthly: "", yearly: "" },
+  ai: { endpoint: "", model: "", key: "" }
+};
+
+(function () {
+
+/* ---------- small things ------------------------------------------------ */
+function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+function lerp(a, b, t) { return a + (b - a) * t; }
+function rnd(a, b) { return a + Math.random() * (b - a); }
+function pick(list) { return list[(Math.random() * list.length) | 0]; }
+function chance(p) { return Math.random() < p; }
+function pad2(n) { return (n < 10 ? "0" : "") + n; }
+function timeText(minutes) {
+  var m = Math.floor(minutes) % 1440;
+  var h = Math.floor(m / 60);
+  return pad2(h) + ":" + pad2(m % 60);
+}
+function phase() {
+  var h = S.t / 60;
+  if (h < 5) return "night";
+  if (h < 7.5) return "dawn";
+  if (h < 12) return "morning";
+  if (h < 17) return "afternoon";
+  if (h < 20.5) return "dusk";
+  return "night";
+}
+function isDark() { var h = S.t / 60; return h < 6.2 || h > 19.4; }
+
+/* ---------- the world --------------------------------------------------- */
+var W = 1024, H = 576, GROUND = 468;
+var KEY = "hamish.pet.v4";
+var ENT_KEY = "hamish.pet.ent";
+
+function groundAt(x) {
+  var y = GROUND + Math.sin((x + 40) / 210) * 2.4;
+  if (x > 420 && x < 640) y += 10 * Math.sin((x - 420) / 220 * Math.PI);
+  return y;
+}
+
+var SPOTS = {
+  nest:    { x: 214, label: "the nest" },
+  tree:    { x: 258, label: "under the tree" },
+  feeder:  { x: 706, label: "the feeder" },
+  pond:    { x: 545, label: "the pond" },
+  rock:    { x: 392, label: "the warm rock" },
+  hill:    { x: 96,  label: "the hilltop" },
+  cottage: { x: 862, label: "the cottage step" },
+  shade:   { x: 636, label: "the shade" },
+  edge:    { x: 985, label: "the edge of the world" },
+  you:     { x: 512, label: "where you are" }
+};
+
+var PHOTO_SPOTS = ["hill", "cottage", "shade", "rock", "pond", "edge"];
+
+/* ---------- the animal's repertoire ------------------------------------ */
+/* each action says which want it serves, where it happens, how long it
+   takes in game-minutes, and what it does to the animal. */
+var ACTIONS = [
+  {
+    id: "eat", need: "food", base: 1.05, site: "feeder", dur: [22, 34],
+    label: "eating", verb: "eats",
+    onDone: function (p) {
+      p.needs.food = clamp(p.needs.food + 0.62, 0, 1);
+      p.needs.tidy -= 0.1;
+      var pile = nearestPile(p.x);
+      if (pile && pile.n > 0) { pile.n--; } else if (S.seeds > 0) { S.seeds--; }
+      S.stats.snacks++;
+      S.today.eat++;
+      if (chance(0.25)) remember("found something good by the feeder", 1);
+      sayNow(p, pick(["mmm.", "crumbs are good.", "one more.", "that was worth the walk."]), 5);
+    }
+  },
+  {
+    id: "nap", need: "rest", base: 1.0, site: "nest", dur: [85, 140],
+    label: "sleeping", verb: "sleeps",
+    onStart: function (p) { p.asleep = true; },
+    tick: function (p, dt) { p.needs.rest = clamp(p.needs.rest + dt * 0.0075, 0, 1); p.needs.food -= dt * 0.0002; },
+    onDone: function (p) {
+      p.asleep = false;
+      p.needs.rest = clamp(p.needs.rest + 0.12, 0, 1);
+      S.stats.naps++; S.today.nap++;
+      sayNow(p, pick(["oh. awake.", "the light moved.", "i dreamed about the pond."]), 5);
+    },
+    onInterrupt: function (p) { p.asleep = false; }
+  },
+  {
+    id: "play", need: "fun", base: 0.95, site: "pond", dur: [30, 48],
+    label: "playing", verb: "plays",
+    onDone: function (p) {
+      p.needs.fun = clamp(p.needs.fun + 0.52, 0, 1);
+      p.needs.tidy -= 0.14; p.needs.rest -= 0.07;
+      S.today.play++;
+      if (chance(0.2)) remember("splashed until the water was pink with light", 1.2);
+      sayNow(p, pick(["again.", "the water is cold in a good way.", "splash.", "i am very fast."]), 5);
+    }
+  },
+  {
+    id: "explore", need: "fun", base: 0.62, site: "random", dur: [26, 42],
+    label: "wandering", verb: "wanders",
+    onDone: function (p) {
+      p.needs.fun = clamp(p.needs.fun + 0.24, 0, 1);
+      if (chance(0.35)) {
+        S.seeds++;
+        remember(pick(["found a seed under the cottage step", "found a shiny thing near the edge of the world", "found a feather that was not mine, and kept it"]), 1.4);
+        sayNow(p, pick(["oh. a thing.", "mine now.", "interesting."]), 5);
+      }
+    }
+  },
+  {
+    id: "groom", need: "tidy", base: 0.72, site: "rock", dur: [18, 28],
+    label: "preening", verb: "preens",
+    onDone: function (p) { p.needs.tidy = 1; S.today.groom++; }
+  },
+  {
+    id: "bask", need: "fun", base: 0.5, site: "rock", dur: [45, 80],
+    label: "sitting in the sun", verb: "sits in the sun",
+    tick: function (p, dt) { p.needs.rest = clamp(p.needs.rest + dt * 0.002, 0, 1); },
+    onDone: function (p) { p.needs.fun = clamp(p.needs.fun + 0.16, 0, 1); p.needs.social = clamp(p.needs.social + 0.05, 0, 1); },
+    when: function () { return !isDark(); }
+  },
+  {
+    id: "visit", need: "social", base: 0.92, site: "you", dur: [28, 46],
+    label: "coming to see you", verb: "visits",
+    onDone: function (p) {
+      p.needs.social = clamp(p.needs.social + 0.68, 0, 1);
+      S.today.visit++;
+      sayNow(p, pick(["you are still here.", "i was thinking about you, a little.", "watch this.", "hello again."]), 6);
+    }
+  },
+  {
+    id: "sing", need: "fun", base: 0.44, site: "tree", dur: [16, 26],
+    label: "singing", verb: "sings",
+    onStart: function (p) { p.singing = 0; },
+    tick: function (p, dt) { p.singing = (p.singing || 0) + dt; },
+    onDone: function (p) {
+      p.needs.fun = clamp(p.needs.fun + 0.16, 0, 1);
+      p.needs.social = clamp(p.needs.social + 0.12, 0, 1);
+      S.today.sing++;
+      addNote(p.x, 160);
+      sayNow(p, pick(["did you hear that.", "i am getting better.", "a small tune."]), 5);
+    }
+  },
+  {
+    id: "draw", need: "fun", base: 0.46, site: "random", dur: [30, 46],
+    label: "drawing with a stick", verb: "draws",
+    onStart: function (p) { p.drawing = 0; },
+    tick: function (p, dt) {
+      p.drawing = (p.drawing || 0) + dt;
+      if (p.drawing > 3) {
+        p.drawing = 0;
+        S.marks.push({ x: p.x + rnd(-52, 52), y: groundAt(p.x) + rnd(-5, 3), r: rnd(4, 16), a: rnd(0, 6.28), w: rnd(0.6, 1.4), age: 0 });
+        if (S.marks.length > 90) S.marks.shift();
+      }
+    },
+    onDone: function (p) {
+      p.needs.fun = clamp(p.needs.fun + 0.3, 0, 1);
+      p.needs.tidy -= 0.08;
+      S.today.draw++; S.stats.draw = (S.stats.draw || 0) + 1;
+      if (chance(0.35)) remember("left a drawing where the light falls", 1.5);
+      sayNow(p, pick(["there. it is a cat.", "do not look at it too closely.", "it is finished. maybe."]), 6);
+    }
+  },
+  {
+    id: "watch", need: "fun", base: 0.4, site: "hill", dur: [60, 100],
+    label: "watching the sky", verb: "watches the sky",
+    onDone: function (p) {
+      p.needs.fun = clamp(p.needs.fun + 0.14, 0, 1);
+      p.needs.social = clamp(p.needs.social + 0.08, 0, 1);
+      S.today.watch++;
+      if (chance(0.5)) remember(isDark() ? "counted the stars and lost count" : "watched a cloud go all the way across", 1.1);
+    }
+  },
+  {
+    id: "wander", need: "fun", base: 0.3, site: "near", dur: [10, 20],
+    label: "pottering about", verb: "wanders",
+    onDone: function (p) { p.needs.fun = clamp(p.needs.fun + 0.05, 0, 1); }
+  }
+];
+
+/* ---------- state ------------------------------------------------------- */
+var S = null;
+var ui = {};
+var aiBusy = false;
+var lastHover = null;
+
+function makePet(name, kind, x) {
+  var haggis = kind !== "cat";
+  return {
+    name: name, kind: kind, x: x, face: 1,
+    needs: { food: rnd(0.5, 0.78), rest: rnd(0.55, 0.9), fun: rnd(0.45, 0.8), social: rnd(0.45, 0.85), tidy: rnd(0.6, 0.9) },
+    traits: {
+      curiosity: rnd(0.4, 0.85), sociability: rnd(0.35, 0.85),
+      playfulness: haggis ? rnd(0.3, 0.75) : rnd(0.45, 0.9), laziness: haggis ? rnd(0.35, 0.72) : rnd(0.6, 0.95),
+      appetite: rnd(0.35, 0.8)
+    },
+    likes: {}, plan: null, idle: rnd(1, 4),
+    thought: "just arrived. a lot of world.", speech: "", speechUntil: 0,
+    mood: "settling in", blink: rnd(1, 4), bob: rnd(0, 6), asleep: false,
+    singing: 0, drawing: 0, talkCount: 0, awakeSince: 0
+  };
+}
+
+function freshState() {
+  return {
+    v: 3, day: 1, t: 7 * 60 + 30, speed: 1, paused: false,
+    weather: "clear", weatherAge: 0,
+    pets: [makePet("hamish", "haggis", 470)],
+    seeds: 3, piles: [], balls: [], marks: [], notes: [], ripples: [],
+    memory: [], journal: [], log: [],
+    stats: { snacks: 0, naps: 0, draw: 0, petting: 0 },
+    today: { eat: 0, nap: 0, play: 0, visit: 0, sing: 0, draw: 0, watch: 0, groom: 0, talk: 0 },
+    lastSeen: Date.now(), started: Date.now(),
+    settings: { ai: { endpoint: "", model: "", key: "" } },
+    lastAway: null
+  };
+}
+
+function loadGame() {
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (!raw) return freshState();
+    var s = JSON.parse(raw);
+    if (!s || s.v !== 3 || !s.pets || !s.pets.length) return freshState();
+    if (!s.today) s.today = freshState().today;
+    if (!s.settings) s.settings = { ai: { endpoint: "", model: "", key: "" } };
+    s.speed = 1; s.paused = false;
+    return s;
+  } catch (err) { return freshState(); }
+}
+
+function saveGame() {
+  try {
+    S.lastSeen = Date.now();
+    localStorage.setItem(KEY, JSON.stringify(S));
+  } catch (err) { /* storage full or blocked; the day still runs in the tab */ }
+}
+
+function entitlement() {
+  try {
+    var e = JSON.parse(localStorage.getItem(ENT_KEY) || "null");
+    if (!e || !e.plan) return null;
+    if (e.expires && e.expires * 1000 < Date.now()) return null;
+    return e;
+  } catch (err) { return null; }
+}
+
+function addCompanion() {
+  if (!entitlement()) return false;
+  for (var i = 0; i < S.pets.length; i++) { if (S.pets[i].kind === "cat") return false; }
+  var cat = makePet("dot", "cat", 640);
+  cat.needs.food = 0.35; cat.traits.laziness = 0.85; cat.traits.sociability = 0.45;
+  S.pets.push(cat);
+  remember("watched a cat move in and make itself at home", 2);
+  return true;
+}
+
+/* ---------- memory ------------------------------------------------------ */
+function remember(text, weight) {
+  for (var i = 0; i < S.memory.length; i++) {
+    if (S.memory[i].text === text) {
+      S.memory.splice(i, 1);
+      break;
+    }
+  }
+  S.memory.unshift({ text: text, w: weight || 1, day: S.day, t: Math.floor(S.t) });
+  if (S.memory.length > 40) S.memory.length = 40;
+}
+
+function recall(n) {
+  return S.memory.slice(0, n || 3);
+}
+
+function decayMemory() {
+  for (var i = 0; i < S.memory.length; i++) S.memory[i].w *= 0.94;
+}
+
+/* ---------- speech ------------------------------------------------------ */
+function sayNow(p, text, secs) {
+  if (!text) return;
+  p.speech = text;
+  p.speechUntil = performance.now() + (secs || 5) * 1000;
+}
+
+/* ---------- needs ------------------------------------------------------- */
+var DECAY = { food: 0.0017, rest: 0.0011, fun: 0.0016, social: 0.00085, tidy: 0.0011 };
+
+function decayNeeds(p, dt) {
+  var night = isDark() ? 1 : 0;
+  p.needs.food = clamp(p.needs.food - DECAY.food * dt * (0.75 + p.traits.appetite * 0.5), 0, 1);
+  p.needs.rest = clamp(p.needs.rest - DECAY.rest * dt * (night ? 1.35 : 1) * (1.4 - p.traits.laziness), 0, 1);
+  p.needs.fun = clamp(p.needs.fun - DECAY.fun * dt * (0.6 + p.traits.playfulness * 0.7), 0, 1);
+  p.needs.social = clamp(p.needs.social - DECAY.social * dt * (0.6 + p.traits.sociability * 0.8), 0, 1);
+  p.needs.tidy = clamp(p.needs.tidy - DECAY.tidy * dt, 0, 1);
+}
+
+function moodOf(p) {
+  var n = p.needs;
+  if (n.food < 0.18) return "hungry";
+  if (n.rest < 0.18) return "very sleepy";
+  if (n.social < 0.22) return "a bit lonely";
+  if (n.fun < 0.22) return "restless";
+  if (n.tidy < 0.25) return "scruffy";
+  var avg = (n.food + n.rest + n.fun + n.social + n.tidy) / 5;
+  if (avg > 0.72) return "content";
+  if (avg > 0.5) return "settled";
+  return "out of sorts";
+}
+
+function nearestPile(x) {
+  var best = null, bd = 1e9;
+  for (var i = 0; i < S.piles.length; i++) {
+    var d = Math.abs(S.piles[i].x - x);
+    if (d < bd) { bd = d; best = S.piles[i]; }
+  }
+  return best;
+}
+
+/* ---------- choosing what to do next ----------------------------------- */
+function siteX(act, p) {
+  var spot;
+  if (act.site === "random") spot = SPOTS[pick(PHOTO_SPOTS)];
+  else if (act.site === "near") return clamp(p.x + rnd(-150, 150), 60, W - 60);
+  else if (act.id === "play" && S.balls.length) {
+    return clamp(S.balls[0].x + rnd(-30, 30), 60, W - 60);
+  }
+  else if (act.site === "feeder") {
+    var pile = nearestPile(p.x);
+    if (pile) return pile.x + rnd(-10, 10);
+    spot = SPOTS.feeder;
+  } else spot = SPOTS[act.site] || SPOTS.hill;
+  return clamp(spot.x + rnd(-24, 24), 50, W - 50);
+}
+
+function actionScore(p, act) {
+  var need = p.needs[act.need];
+  var urgency = Math.pow(clamp(1 - need, 0, 1), 1.45);
+  var score = act.base * urgency;
+  if (!score) return 0;
+  if (act.id === "play") score *= 0.55 + p.traits.playfulness;
+  if (act.id === "explore" || act.id === "draw" || act.id === "watch") score *= 0.5 + p.traits.curiosity;
+  if (act.id === "visit" || act.id === "sing") score *= 0.45 + p.traits.sociability;
+  if (act.id === "nap") score *= 0.55 + p.traits.laziness;
+  if (act.id === "eat") score *= 0.55 + p.traits.appetite;
+  if (act.id === "bask") score *= isDark() ? 0.15 : 1;
+  if (isDark()) {
+    if (act.id === "nap") score *= 1.7;
+    else if (act.id === "visit") score *= 1.15;
+    else score *= 0.6;
+  }
+  if (p.kind === "cat") {
+    if (act.id === "bask" || act.id === "nap") score *= 1.25;
+    if (act.id === "play" || act.id === "sing") score *= 0.6;
+  }
+  var like = p.likes[act.id] || 0;
+  score *= 1 + like * 0.3;
+  score -= Math.abs(siteX(act, p) - p.x) * 0.0004;
+  return Math.max(0, score) * (0.82 + Math.random() * 0.36);
+}
+
+function chooseAction(p) {
+  var best = null, bs = 0.11;
+  for (var i = 0; i < ACTIONS.length; i++) {
+    var a = ACTIONS[i];
+    if (a.when && !a.when()) continue;
+    if (p.kind === "cat" && (a.id === "sing" || a.id === "draw")) continue;
+    var s = actionScore(p, a);
+    if (s > bs) { bs = s; best = a; }
+  }
+  return best;
+}
+
+function placeName(act) {
+  if (act.site === "random") return "somewhere";
+  if (act.site === "near") return "somewhere nearby";
+  if (act.site === "you") return "you";
+  if (act.id === "play" && S.balls.length) return "the ball";
+  var s = SPOTS[act.site];
+  return s ? s.label : "somewhere";
+}
+
+function actionById(id) {
+  for (var i = 0; i < ACTIONS.length; i++) if (ACTIONS[i].id === id) return ACTIONS[i];
+  return ACTIONS[0];
+}
+
+function startPlan(p) {
+  var act = chooseAction(p);
+  if (!act) { p.idle = rnd(4, 9); return; }
+  var dur = rnd(act.dur[0], act.dur[1]);
+  if (p.kind === "cat") dur *= 1.25;
+  p.plan = {
+    act: act, x: siteX(act, p), phase: "walk", elapsed: 0, dur: dur,
+    since: S.day * 1440 + S.t
+  };
+  p.thought = "on the way to " + placeName(act);
+  if (chance(0.12)) {
+    sayNow(p, pick(["right. " + act.label + ".", "i think i will go " + act.label + ".", act.label + ", then."]), 4);
+  }
+}
+
+function finishPlan(p) {
+  var act = p.plan.act;
+  var arrived = p.plan.phase === "do";
+  p.plan = null;
+  if (act.onDone) act.onDone(p);
+  p.likes[act.id] = clamp((p.likes[act.id] || 0) + 0.05, -1, 1);
+  p.idle = arrived ? rnd(2, 7) : rnd(1, 3);
+  p.thought = arrived ? "just finished " + act.label + "." : "did not get there in time.";
+}
+
+function interruptPlan(p, act) {
+  if (!p.plan) return;
+  if (p.plan.act.onInterrupt) p.plan.act.onInterrupt(p);
+  if (p.plan.elapsed > 6 && p.plan.act.need !== act.need) {
+    remember("stopped " + p.plan.act.label + " because " + act.need + " got loud", 0.5);
+  }
+  p.plan = null;
+  p.idle = 0;
+}
+
+/* ---------- one pet, one tick ------------------------------------------ */
+function updatePet(p, dt) {
+  decayNeeds(p, dt);
+
+  if (p.plan) {
+    var a = p.plan.act;
+    if (p.plan.phase === "walk") {
+      var dx = p.plan.x - p.x;
+      if (Math.abs(dx) < 5) {
+        p.plan.phase = "do";
+        p.plan.elapsed = 0;
+        if (a.onStart) a.onStart(p);
+      } else {
+        var sp = (p.kind === "cat" ? 26 : 36) * (isDark() ? 0.8 : 1);
+        p.x += Math.sign(dx) * Math.min(Math.abs(dx), sp * dt);
+        p.face = dx > 0 ? 1 : -1;
+      }
+    } else {
+      p.plan.elapsed += dt;
+      if (a.tick) a.tick(p, dt);
+      if (p.plan.elapsed >= p.plan.dur) finishPlan(p);
+    }
+  } else {
+    p.asleep = false;
+    p.idle -= dt;
+    if (p.idle <= 0) startPlan(p);
+  }
+
+  /* a want that gets too loud interrupts whatever it was doing */
+  if (p.plan && p.plan.phase === "do" && p.plan.elapsed > 5) {
+    var urgent = null, uv = 0.13;
+    var keys = ["food", "rest", "fun", "social", "tidy"];
+    for (var i = 0; i < keys.length; i++) {
+      if (p.needs[keys[i]] < uv) { uv = p.needs[keys[i]]; urgent = keys[i]; }
+    }
+    if (urgent && p.plan.act.need !== urgent && chance(0.025 * dt)) {
+      var next = null;
+      for (var j = 0; j < ACTIONS.length; j++) {
+        if (ACTIONS[j].need === urgent && !ACTIONS[j].when) { next = ACTIONS[j]; break; }
+      }
+      if (next) interruptPlan(p, next);
+    }
+  }
+  p.mood = moodOf(p);
+}
+
+/* ---------- the clock --------------------------------------------------- */
+function advanceTime(minutes) {
+  S.t += minutes;
+  S.weatherAge += minutes;
+  while (S.t >= 1440) {
+    S.t -= 1440;
+    closeDay();
+    S.day++;
+    S.today = { eat: 0, nap: 0, play: 0, visit: 0, sing: 0, draw: 0, watch: 0, groom: 0, talk: 0 };
+    decayMemory();
+  }
+  if (S.weatherAge > 220 && chance(0.004 * minutes)) {
+    var next = pick(["clear", "clear", "cloudy", "cloudy", "rain", "mist"]);
+    if (next !== S.weather) {
+      S.weather = next;
+      S.weatherAge = 0;
+      if (next === "rain") remember("stood in the rain until the whole world smelled of the pond", 1.2);
+    }
+  }
+}
+
+var LESSON = {};
+
+function closeDay() {
+  var p = S.pets[0];
+  var t = S.today;
+  var bits = [];
+  if (t.eat) bits.push("ate " + num(t.eat) + " time" + (t.eat > 1 ? "s" : ""));
+  if (t.nap) bits.push("slept " + num(t.nap) + " time" + (t.nap > 1 ? "s" : ""));
+  if (t.play) bits.push("played by the pond");
+  if (t.draw) bits.push("drew something with a stick");
+  if (t.watch) bits.push("watched the sky for a long time");
+  if (t.sing) bits.push("sang to nobody in particular");
+  if (t.visit) bits.push("came to find you " + num(t.visit) + " time" + (t.visit > 1 ? "s" : ""));
+  if (!bits.length) bits.push("did very little, and that was the day");
+  var line = "day " + S.day + ". " + bits.slice(0, 4).join(", ") + ". ";
+  var mem = S.memory[0];
+  if (mem) line += "i keep thinking about the time i " + mem.text + ". ";
+  line += "the weather was " + S.weather + " and i felt " + (p ? p.mood : "quiet") + ".";
+  S.journal.unshift({ day: S.day, text: line, mood: p ? p.mood : "", at: Date.now() });
+  if (S.journal.length > 30) S.journal.length = 30;
+}
+
+function num(n) {
+  var words = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+  return n < words.length ? words[n] : String(n);
+}
+
+/* ---------- time passing without you ----------------------------------- */
+function simulateAway(minutes) {
+  var away = { eat: 0, nap: 0, play: 0, explore: 0, draw: 0, watch: 0, visit: 0, sing: 0, groom: 0, days: 0 };
+  var left = minutes;
+  var guard = 0;
+  while (left > 0 && guard++ < 400) {
+    var step = Math.min(25, left);
+    left -= step;
+    advanceTime(step);
+    for (var i = 0; i < S.pets.length; i++) {
+      var p = S.pets[i];
+      decayNeeds(p, step);
+      var need = null, low = 0.4;
+      var keys = ["food", "rest", "fun", "social", "tidy"];
+      for (var k = 0; k < keys.length; k++) {
+        if (p.needs[keys[k]] < low) { low = p.needs[keys[k]]; need = keys[k]; }
+      }
+      if (!need) continue;
+      if (isDark() && p.needs.rest < 0.72 && need !== "food") need = "rest";
+      var act = null;
+      for (var j = 0; j < ACTIONS.length; j++) {
+        if (ACTIONS[j].need === need && (!ACTIONS[j].when || ACTIONS[j].when())) { act = ACTIONS[j]; break; }
+      }
+      if (!act) continue;
+      if (act.id === "eat") { p.needs.food = clamp(p.needs.food + 0.62, 0, 1); if (S.seeds > 0) S.seeds--; away.eat++; }
+      else if (act.id === "nap") { p.needs.rest = 1; p.needs.food = clamp(p.needs.food - 0.05, 0, 1); away.nap++; }
+      else if (act.id === "play") { p.needs.fun = clamp(p.needs.fun + 0.5, 0, 1); away.play++; }
+      else if (act.id === "groom") { p.needs.tidy = 1; away.groom++; }
+      else if (act.id === "visit") { p.needs.social = clamp(p.needs.social + 0.6, 0, 1); away.visit++; }
+      else if (act.id === "draw") { p.needs.fun = clamp(p.needs.fun + 0.25, 0, 1); away.draw++; }
+      else if (act.id === "sing") { p.needs.fun = clamp(p.needs.fun + 0.14, 0, 1); away.sing++; }
+      else if (act.id === "watch") { p.needs.fun = clamp(p.needs.fun + 0.12, 0, 1); away.watch++; }
+      else { p.needs.fun = clamp(p.needs.fun + 0.2, 0, 1); away.explore++; }
+      if (chance(0.06)) {
+        remember(pick([
+          "sat in the long grass until it was dark",
+          "found a beetle and followed it across the path",
+          "listened to the cottage creak",
+          "tried to eat a cloud and gave up",
+          "drew the cat and then scratched it out"
+        ]), 1.1);
+      }
+    }
+  }
+  S.pets.forEach(function (p) { p.plan = null; p.asleep = false; p.idle = rnd(1, 4); });
+  away.days = Math.floor(minutes / 1440);
+  return away;
+}
+
+/* ---------- talking ----------------------------------------------------- */
+function localReply(p, text) {
+  var t = " " + text.toLowerCase().replace(/[^a-z0-9 ]/g, " ") + " ";
+  function has(w) { return t.indexOf(w) >= 0; }
+  if (has("hello") || has("hi ") || has("hey")) return pick(["hello. you are back.", "oh. hello.", "hello. i was just doing something."]);
+  if (has("food") || has("hungry") || has("eat")) return "i could eat. " + (p.needs.food < 0.4 ? "actually, i am quite hungry." : "but i am not desperate.");
+  if (has("sleep") || has("tired") || has("nap")) return p.needs.rest < 0.4 ? "yes. i am so tired. the nest is right there." : "not yet. the light is still good.";
+  if (has("play") || has("game") || has("fetch")) return pick(["put something down and i will find it.", "i like the ball. do you have the ball?"]);
+  if (has("love") || has("cute") || has("good") || has("best")) return pick(["oh. that is a lot.", "i do not know what to do with that. thank you.", "you are alright too."]);
+  if (has("sad") || has("lonely") || has("okay") || has("ok ")) return "i am " + p.mood + ". " + (p.needs.social < 0.4 ? "i am glad you are here." : "the day is going fine.");
+  if (has("name")) return "hamish. someone gave it to me before i could object.";
+  if (has("who") || has("what are you")) return "a haggis. the round kind. i live here. i do things.";
+  if (has("remember") || has("memory")) {
+    var m = recall(2)[1] || recall(1)[0];
+    return m ? "i remember the time i " + m.text + "." : "not much yet. i only just got here.";
+  }
+  if (has("weather") || has("rain") || has("sun")) return "it is " + S.weather + " and it is " + phase() + ". i can feel it in the fur.";
+  if (has("draw") || has("art") || has("cat")) return "i draw cats. they are not very good cats. " + (p.needs.fun < 0.45 ? "i should draw one now." : "");
+  if (has("money") || has("buy") || has("adopt") || has("pay")) return "i do not understand money. i understand seeds.";
+  if (has("bye") || has("goodnight")) return pick(["go on then. i will be here.", "goodnight. the fireflies come out later."]);
+  var mats = [
+    "hmm. i am thinking about " + (p.plan ? p.plan.act.label : "nothing in particular") + ".",
+    "the " + S.weather + " is doing something to my mood.",
+    "i was just at " + (SPOTS[pick(PHOTO_SPOTS)].label) + ".",
+    "i have a lot of things to do and none of them are important.",
+    "do you hear that? no? neither do i."
+  ];
+  if (p.mood !== "content") mats.push("i am " + p.mood + ", if you are asking.");
+  return pick(mats);
+}
+
+function pushLog(who, text) {
+  S.log.unshift({ who: who, text: text, at: Date.now() });
+  if (S.log.length > 35) S.log.length = 35;
+  renderLog();
+}
+
+function talkToPet(text) {
+  var p = S.pets[0];
+  text = String(text || "").trim().slice(0, 240);
+  if (!text) return;
+  pushLog("you", text);
+  S.today.talk++;
+  var cfg = S.settings.ai || {};
+  if (cfg.endpoint) {
+    askAI(p, text, cfg);
+  } else {
+    var reply = localReply(p, text);
+    setTimeout(function () {
+      sayNow(p, reply, 8);
+      pushLog(p.name, reply);
+      var topic = text.toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(function (w) {
+        return w && ["what", "who", "are", "you", "do", "does", "is", "it", "the", "a", "an", "can", "how", "why", "your", "me", "i", "to", "of", "and", "have", "there", "about", "tell"].indexOf(w) < 0;
+      }).slice(0, 3).join(" ");
+      remember(topic ? "talked with you about " + topic : "talked with you for a while", 0.8);
+      p.needs.social = clamp(p.needs.social + 0.14, 0, 1);
+    }, 550 + Math.random() * 700);
+  }
+}
+
+function askAI(p, text, cfg) {
+  if (aiBusy) { sayNow(p, "one thing at a time.", 4); return; }
+  aiBusy = true;
+  var mems = recall(5).map(function (m) { return "- " + m.text; }).join("\n");
+  var sys = "you are " + p.name + ", a small round haggis (a mythical scottish creature: a shaggy ball of fur with wee feet and a soft snout) living in a quiet painted world. you are not an assistant. " +
+    "you have wants (" + Object.keys(p.needs).map(function (k) { return k + " " + Math.round(p.needs[k] * 100) + "%"; }).join(", ") + "), " +
+    "a mood (" + p.mood + "), and a memory:\n" + mems + "\n" +
+    "it is day " + S.day + ", " + timeText(S.t) + ", weather " + S.weather + ". " +
+    "reply in one or two short sentences, lowercase, plain, a little odd. never mention being an ai, a model, or a prompt. " +
+    "do not use emoji.";
+  fetch(cfg.endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": cfg.key ? "Bearer " + cfg.key : "" },
+    body: JSON.stringify({
+      model: cfg.model || "gpt-4o-mini",
+      messages: [{ role: "system", content: sys }, { role: "user", content: text }],
+      max_tokens: 120, temperature: 0.9
+    })
+  }).then(function (r) { return r.json(); }).then(function (data) {
+    var out = "";
+    try { out = data.choices[0].message.content; } catch (e) { out = ""; }
+    if (!out) throw new Error("empty");
+    out = String(out).trim().slice(0, 220);
+    sayNow(p, out, 9);
+    pushLog(p.name, out);
+    p.needs.social = clamp(p.needs.social + 0.16, 0, 1);
+  }).catch(function () {
+    var fallback = localReply(p, text);
+    sayNow(p, fallback, 7);
+    pushLog(p.name, fallback);
+    pushLog("system", "the model did not answer, so the small brain took over.");
+  }).finally(function () { aiBusy = false; });
+}
+
+/* ========================================================================
+   drawing
+   ======================================================================== */
+var cv, ctx, dpr = 1;
+
+function initCanvas() {
+  cv = document.getElementById("scene");
+  ctx = cv.getContext("2d");
+  resizeCanvas();
+  window.addEventListener("resize", resizeCanvas);
+}
+
+function resizeCanvas() {
+  dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.round(W * dpr);
+  cv.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function h1(n) { var x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+function hx(c) { return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; }
+function mix(a, b, t) {
+  var A = hx(a), B = hx(b);
+  return "rgb(" + Math.round(lerp(A[0], B[0], t)) + "," + Math.round(lerp(A[1], B[1], t)) + "," + Math.round(lerp(A[2], B[2], t)) + ")";
+}
+function rgba(c, a) {
+  var v = hx(c);
+  return "rgba(" + v[0] + "," + v[1] + "," + v[2] + "," + a + ")";
+}
+
+var SKY = [
+  [0, "#070b16", "#141c2e", "#232a3c"],
+  [4.6, "#101830", "#2e3550", "#6b5a6a"],
+  [6.1, "#4b4f75", "#b98a86", "#f2c08c"],
+  [7.6, "#7fa9c9", "#d7d7c0", "#f8e2b6"],
+  [12, "#7fb1d6", "#c8dfe2", "#f6efd2"],
+  [16, "#9fb4c6", "#e3d8bb", "#f6dfb6"],
+  [18.2, "#7d6a8c", "#d59a82", "#f6c588"],
+  [19.6, "#3f3a5e", "#8c5f68", "#c98a6e"],
+  [21, "#101726", "#232a3f", "#3a3a4a"],
+  [24, "#070b16", "#141c2e", "#232a3c"]
+];
+
+function skyAt(hour) {
+  for (var i = 0; i < SKY.length - 1; i++) {
+    if (hour >= SKY[i][0] && hour < SKY[i + 1][0]) {
+      var t = (hour - SKY[i][0]) / (SKY[i + 1][0] - SKY[i][0]);
+      return {
+        top: mix(SKY[i][1], SKY[i + 1][1], t),
+        mid: mix(SKY[i][2], SKY[i + 1][2], t),
+        low: mix(SKY[i][3], SKY[i + 1][3], t)
+      };
+    }
+  }
+  return { top: "#070b16", mid: "#141c2e", low: "#232a3c" };
+}
+
+function lightLevel() {
+  var h = S.t / 60;
+  if (h < 5 || h > 21) return 0.15;
+  if (h < 7.5) return lerp(0.15, 1, (h - 5) / 2.5);
+  if (h < 18) return 1;
+  if (h < 20.5) return lerp(1, 0.2, (h - 18) / 2.5);
+  return 0.15;
+}
+
+function drawSky(t) {
+  var h = S.t / 60;
+  var sky = skyAt(h);
+  var g = ctx.createLinearGradient(0, 0, 0, GROUND + 10);
+  g.addColorStop(0, sky.top);
+  g.addColorStop(0.62, sky.mid);
+  g.addColorStop(1, sky.low);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+
+  /* stars */
+  var dark = clamp(1 - lightLevel() * 1.4, 0, 1);
+  if (dark > 0.01) {
+    for (var i = 0; i < 70; i++) {
+      var sx = h1(i) * W;
+      var sy = h1(i + 91) * GROUND * 0.62;
+      var tw = 0.4 + 0.6 * Math.abs(Math.sin(t * 0.7 + i));
+      ctx.fillStyle = "rgba(246,240,222," + (dark * tw * 0.85) + ")";
+      var r = h1(i + 8) > 0.9 ? 1.5 : 0.9;
+      ctx.fillRect(sx, sy, r, r);
+    }
+  }
+
+  /* sun / moon on a slow arc */
+  var isDay = h > 6 && h < 19.5;
+  var frac = isDay ? (h - 6) / 13.5 : ((h < 6 ? h + 4.5 : h - 19.5) / 11);
+  var cx = lerp(56, W - 56, frac);
+  var cy = GROUND - Math.sin(frac * Math.PI) * (GROUND * 0.78) - 36;
+  if (isDay) {
+    var glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, 180);
+    glow.addColorStop(0, "rgba(255,236,196,0.55)");
+    glow.addColorStop(1, "rgba(255,236,196,0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(cx, cy, 180, 0, 6.2832); ctx.fill();
+    ctx.fillStyle = "#fff6dd";
+    ctx.beginPath(); ctx.arc(cx, cy, 30, 0, 6.2832); ctx.fill();
+  } else {
+    /* the moon crosses the other way, so it does not sit in the tree */
+    var mx = W - cx;
+    var my = cy - 10;
+    var glow2 = ctx.createRadialGradient(mx, my, 0, mx, my, 96);
+    glow2.addColorStop(0, "rgba(210,222,255,0.28)");
+    glow2.addColorStop(1, "rgba(210,222,255,0)");
+    ctx.fillStyle = glow2;
+    ctx.beginPath(); ctx.arc(mx, my, 96, 0, 6.2832); ctx.fill();
+    ctx.fillStyle = "#e8ead6";
+    ctx.beginPath(); ctx.arc(mx, my, 18, 0, 6.2832); ctx.fill();
+    ctx.fillStyle = "rgba(198,203,188,0.5)";
+    ctx.beginPath(); ctx.arc(mx - 5, my - 4, 3.6, 0, 6.2832); ctx.fill();
+    ctx.beginPath(); ctx.arc(mx + 5, my + 3, 2.2, 0, 6.2832); ctx.fill();
+    ctx.beginPath(); ctx.arc(mx + 1, my - 8, 1.4, 0, 6.2832); ctx.fill();
+  }
+
+  drawClouds(t, dark);
+}
+
+function drawClouds(t, dark) {
+  var cloudiness = S.weather === "cloudy" ? 1 : S.weather === "rain" ? 1 : S.weather === "mist" ? 0.6 : 0.25;
+  var count = 3 + Math.round(cloudiness * 4);
+  for (var i = 0; i < count; i++) {
+    var span = W + 420;
+    var x = ((h1(i + 3) * span + t * (6 + i * 2)) % span) - 210;
+    var y = 60 + h1(i + 21) * 150;
+    var s = 0.6 + h1(i + 44) * 0.8;
+    ctx.fillStyle = "rgba(" + (dark > 0.5 ? "120,128,150" : "255,250,240") + "," + (0.16 + cloudiness * 0.3) + ")";
+    for (var k = 0; k < 4; k++) {
+      ctx.beginPath();
+      ctx.ellipse(x + k * 34 * s, y + Math.sin(k * 2 + i) * 6 * s, (40 - k * 4) * s, (20 - k) * s, 0, 0, 6.2832);
+      ctx.fill();
+    }
+  }
+}
+
+function drawHills() {
+  /* two soft layers, one behind the other */
+  var l = lightLevel();
+  ctx.fillStyle = mix("#2f3d3a", "#7f9a83", l * 0.9);
+  ctx.beginPath();
+  ctx.moveTo(-10, GROUND - 54);
+  ctx.bezierCurveTo(90, GROUND - 138, 240, GROUND - 118, 350, GROUND - 58);
+  ctx.bezierCurveTo(470, GROUND - 12, 620, GROUND - 62, 760, GROUND - 48);
+  ctx.bezierCurveTo(880, GROUND - 38, 960, GROUND - 70, W + 10, GROUND - 46);
+  ctx.lineTo(W + 10, GROUND + 10); ctx.lineTo(-10, GROUND + 10); ctx.closePath(); ctx.fill();
+
+  ctx.fillStyle = mix("#26332f", "#6f8d74", l * 0.75);
+  ctx.beginPath();
+  ctx.moveTo(-10, GROUND - 18);
+  ctx.bezierCurveTo(150, GROUND - 74, 300, GROUND - 26, 430, GROUND - 12);
+  ctx.bezierCurveTo(600, GROUND + 6, 760, GROUND - 36, W + 10, GROUND - 20);
+  ctx.lineTo(W + 10, GROUND + 20); ctx.lineTo(-10, GROUND + 20); ctx.closePath(); ctx.fill();
+
+  /* far treeline */
+  ctx.fillStyle = mix("#1f2c28", "#5b7a63", l * 0.6);
+  for (var i = 0; i < 16; i++) {
+    var x = 20 + i * 66 + h1(i) * 18;
+    var hh = 46 + h1(i + 5) * 52;
+    ctx.beginPath();
+    ctx.moveTo(x - 16, GROUND - 34);
+    ctx.quadraticCurveTo(x, GROUND - 34 - hh, x + 16, GROUND - 34);
+    ctx.closePath(); ctx.fill();
+  }
+}
+
+function drawHaze() {
+  var l = lightLevel();
+  var g = ctx.createLinearGradient(0, GROUND - 150, 0, GROUND + 20);
+  g.addColorStop(0, "rgba(0,0,0,0)");
+  g.addColorStop(0.7, "rgba(244,222,188," + (0.04 + l * 0.1) + ")");
+  g.addColorStop(1, "rgba(246,226,196," + (0.06 + l * 0.12) + ")");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, GROUND - 150, W, 180);
+}
+
+function drawGround() {
+  var l = lightLevel();
+  var g = ctx.createLinearGradient(0, GROUND - 10, 0, H);
+  g.addColorStop(0, mix("#33463a", "#8fae7f", l));
+  g.addColorStop(0.5, mix("#26362e", "#7a9c6e", l));
+  g.addColorStop(1, mix("#1b2823", "#5e7d58", l));
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.moveTo(-10, GROUND - 4);
+  for (var x = -10; x <= W + 10; x += 16) ctx.lineTo(x, groundAt(x));
+  ctx.lineTo(W + 10, H); ctx.lineTo(-10, H); ctx.closePath(); ctx.fill();
+
+  /* a warm trail that wanders toward the cottage */
+  ctx.fillStyle = "rgba(228,206,164," + (0.14 + l * 0.2) + ")";
+  ctx.beginPath();
+  ctx.moveTo(-10, groundAt(0) + 58);
+  for (var px = -10; px <= W + 10; px += 20) {
+    ctx.lineTo(px, groundAt(px) + 60 + Math.sin(px / 130) * 9 + Math.sin(px / 47) * 3);
+  }
+  ctx.lineTo(W + 10, groundAt(W) + 88); ctx.lineTo(-10, groundAt(0) + 88);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "rgba(214,188,144," + (0.1 + l * 0.12) + ")";
+  ctx.beginPath();
+  ctx.ellipse(852, groundAt(852) + 30, 62, 12, -0.06, 0, 6.2832); ctx.fill();
+
+  /* small flowers, mostly near the camera */
+  for (var f = 0; f < 14; f++) {
+    var fx = h1(f * 7 + 2) * W;
+    var fy = groundAt(fx) + 54 + h1(f * 3 + 5) * 42;
+    var petal = f % 3 === 0 ? "246,232,206" : f % 3 === 1 ? "238,206,178" : "226,226,196";
+    ctx.fillStyle = "rgba(" + petal + "," + (0.5 + l * 0.4) + ")";
+    ctx.beginPath(); ctx.arc(fx, fy, 2.1, 0, 6.2832); ctx.fill();
+    ctx.fillStyle = "rgba(232,183,93,0.75)";
+    ctx.beginPath(); ctx.arc(fx, fy, 0.9, 0, 6.2832); ctx.fill();
+  }
+
+  /* grass tufts */
+  for (var i = 0; i < 90; i++) {
+    var gx = h1(i * 3) * W;
+    var gy = groundAt(gx) + 2 + h1(i) * 34;
+    var sway = Math.sin(performance.now() / 1400 + i) * 1.2;
+    ctx.strokeStyle = mix("#2c4436", "#84a873", l) .replace("rgb", "rgba").replace(")", ",0.55)");
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(gx, gy);
+    ctx.quadraticCurveTo(gx + sway, gy - 8, gx + sway * 2.2, gy - 15 - h1(i + 9) * 8);
+    ctx.stroke();
+  }
+}
+
+function drawTree(t) {
+  var l = lightLevel();
+  var baseX = 250, baseY = groundAt(250);
+  /* trunk */
+  ctx.strokeStyle = mix("#2a2119", "#6c4c34", l);
+  ctx.lineWidth = 17; ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(baseX, baseY + 4);
+  ctx.quadraticCurveTo(baseX - 8, baseY - 70, baseX + 6, baseY - 130);
+  ctx.stroke();
+  ctx.lineWidth = 7;
+  ctx.beginPath();
+  ctx.moveTo(baseX + 2, baseY - 92);
+  ctx.quadraticCurveTo(baseX + 46, baseY - 120, baseX + 60, baseY - 148);
+  ctx.stroke();
+
+  /* canopy */
+  var sway = Math.sin(t * 0.6) * 3;
+  var blobs = [[-40, -170, 56], [26, -188, 62], [78, -166, 46], [-8, -216, 44], [40, -214, 38]];
+  for (var i = 0; i < blobs.length; i++) {
+    ctx.fillStyle = mix("#22322a", "#5f8a5e", l * (0.75 + i * 0.05));
+    ctx.beginPath();
+    ctx.ellipse(baseX + blobs[i][0] + sway * (i / 3), baseY + blobs[i][1], blobs[i][2], blobs[i][2] * 0.78, 0, 0, 6.2832);
+    ctx.fill();
+  }
+  ctx.fillStyle = "rgba(255,246,214," + (0.06 + l * 0.12) + ")";
+  ctx.beginPath();
+  ctx.ellipse(baseX + 30 + sway, baseY - 224, 46, 24, 0, 0, 6.2832);
+  ctx.fill();
+  ctx.fillStyle = "rgba(196,224,168," + (0.1 + l * 0.18) + ")";
+  ctx.beginPath(); ctx.ellipse(baseX + 4 + sway, baseY - 238, 34, 14, -0.2, 0, 6.2832); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(baseX + 62 + sway, baseY - 208, 26, 11, 0.25, 0, 6.2832); ctx.fill();
+  ctx.fillStyle = "rgba(24,34,26," + (0.14 + (1 - l) * 0.1) + ")";
+  ctx.beginPath(); ctx.ellipse(baseX + 14, baseY + 2, 74, 12, 0, 0, 6.2832); ctx.fill();
+
+  /* the nest, at the foot of the tree */
+  var nx = 214, ny = groundAt(214) - 2;
+  ctx.fillStyle = mix("#3a2c1e", "#8a6641", l);
+  ctx.beginPath(); ctx.ellipse(nx, ny, 34, 13, 0, 0, 6.2832); ctx.fill();
+  ctx.fillStyle = mix("#241b12", "#5f4529", l);
+  ctx.beginPath(); ctx.ellipse(nx, ny - 3, 24, 8, 0, 0, 6.2832); ctx.fill();
+  ctx.strokeStyle = mix("#4a3826", "#a17d51", l);
+  ctx.lineWidth = 1.4;
+  for (var k = 0; k < 7; k++) {
+    ctx.beginPath();
+    ctx.ellipse(nx + Math.sin(k) * 4, ny, 30 - k, 10, k * 0.2, 0.3, 2.4);
+    ctx.stroke();
+  }
+}
+
+function drawCottage(t) {
+  var l = lightLevel();
+  var x = 790, y = groundAt(880), w = 168, h = 78;
+  ctx.fillStyle = mix("#3b342c", "#d9c7a6", l);
+  ctx.fillRect(x, y - h, w, h);
+  ctx.fillStyle = mix("#2c261f", "#b9a486", l * 0.9);
+  ctx.beginPath();
+  ctx.moveTo(x - 16, y - h + 6);
+  ctx.lineTo(x + w / 2, y - h - 52);
+  ctx.lineTo(x + w + 16, y - h + 6);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = mix("#8a5b3b", "#b4643d", l);
+  ctx.fillRect(x + w - 34, y - h - 34, 12, 26);
+  /* door */
+  ctx.fillStyle = mix("#241c15", "#6b4f36", l);
+  ctx.fillRect(x + w / 2 - 14, y - 32, 28, 32);
+  /* window */
+  var lit = clamp(1.15 - l, 0, 1);
+  ctx.fillStyle = lit > 0.2 ? "rgba(255,196,110," + (0.55 + lit * 0.4) + ")" : mix("#5b5245", "#cbd6dd", l);
+  ctx.fillRect(x + 26, y - h + 18, 26, 22);
+  ctx.fillRect(x + 96, y - h + 18, 26, 22);
+  ctx.strokeStyle = mix("#2a231c", "#8a7355", l);
+  ctx.lineWidth = 2;
+  ctx.strokeRect(x + 26, y - h + 18, 26, 22);
+  ctx.strokeRect(x + 96, y - h + 18, 26, 22);
+  if (lit > 0.35) {
+    var gg = ctx.createRadialGradient(x + 39, y - h + 29, 2, x + 39, y - h + 29, 70);
+    gg.addColorStop(0, "rgba(255,196,110,0.28)");
+    gg.addColorStop(1, "rgba(255,196,110,0)");
+    ctx.fillStyle = gg; ctx.fillRect(x - 50, y - h - 50, 200, 140);
+  }
+  /* smoke */
+  for (var i = 0; i < 3; i++) {
+    var s = (t * 0.25 + i * 0.33) % 1;
+    ctx.fillStyle = "rgba(220,215,205," + (0.14 * (1 - s)) + ")";
+    ctx.beginPath();
+    ctx.arc(x + w - 28 + Math.sin(s * 6 + i) * 8, y - h - 40 - s * 60, 6 + s * 12, 0, 6.2832);
+    ctx.fill();
+  }
+}
+
+function drawFeeder(t) {
+  var l = lightLevel();
+  var x = 706, y = groundAt(706);
+  ctx.strokeStyle = mix("#2b2620", "#7a6a52", l);
+  ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 84); ctx.stroke();
+  ctx.fillStyle = mix("#3a3229", "#a08a66", l);
+  ctx.beginPath(); ctx.ellipse(x, y - 86, 34, 9, 0, 0, 6.2832); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(x - 34, y - 86); ctx.lineTo(x - 50, y - 116); ctx.lineTo(x + 50, y - 116); ctx.lineTo(x + 34, y - 86);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "rgba(232,184,109," + (0.35 + l * 0.4) + ")";
+  for (var i = 0; i < 9; i++) {
+    ctx.beginPath();
+    ctx.arc(x - 24 + i * 6 + Math.sin(i) * 2, y - 88 + Math.cos(i * 2) * 2.5, 1.6, 0, 6.2832);
+    ctx.fill();
+  }
+  if (S.seeds > 0) {
+    ctx.fillStyle = "rgba(244,214,154,0.8)";
+    for (var k = 0; k < Math.min(3, S.seeds); k++) {
+      ctx.beginPath(); ctx.arc(x + 28 + k * 4, y - 2 - k, 1.8, 0, 6.2832); ctx.fill();
+    }
+  }
+}
+
+function drawRock() {
+  var l = lightLevel();
+  var x = 392, y = groundAt(392);
+  ctx.fillStyle = mix("#3a3a36", "#a8a495", l);
+  ctx.beginPath(); ctx.ellipse(x, y - 6, 44, 18, 0, Math.PI, 0); ctx.fill();
+  ctx.fillStyle = "rgba(255,250,235," + (0.1 + l * 0.18) + ")";
+  ctx.beginPath(); ctx.ellipse(x - 10, y - 12, 22, 7, -0.1, 0, 6.2832); ctx.fill();
+}
+
+function drawPond(t) {
+  var l = lightLevel();
+  var cx = 545, cy = groundAt(545) + 22;
+  ctx.fillStyle = "rgba(20,40,38,0.55)";
+  ctx.beginPath(); ctx.ellipse(cx, cy, 104, 26, 0, 0, 6.2832); ctx.fill();
+  var g = ctx.createLinearGradient(cx, cy - 26, cx, cy + 26);
+  g.addColorStop(0, mix("#1d3b3d", "#7fa9a8", l));
+  g.addColorStop(1, mix("#12282d", "#3f6f78", l));
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.ellipse(cx, cy, 96, 22, 0, 0, 6.2832); ctx.fill();
+  /* far bank */
+  ctx.strokeStyle = "rgba(240,228,196," + (0.22 + l * 0.3) + ")";
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.ellipse(cx, cy - 2, 100, 24, 0, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+  ctx.strokeStyle = "rgba(246,240,222," + (0.16 + l * 0.22) + ")";
+  ctx.lineWidth = 1;
+  for (var i = 0; i < 4; i++) {
+    var w = 30 + i * 14;
+    var off = Math.sin(t * 0.5 + i) * 8;
+    ctx.beginPath();
+    ctx.ellipse(cx + off, cy - 4 + i * 3, w, 3.4, 0, 0, 6.2832);
+    ctx.stroke();
+  }
+  for (var k = S.ripples.length - 1; k >= 0; k--) {
+    var r = S.ripples[k];
+    r.age += 1 / 60;
+    var p = r.age / r.life;
+    if (p >= 1) { S.ripples.splice(k, 1); continue; }
+    ctx.strokeStyle = "rgba(240,246,236," + (0.3 * (1 - p)) + ")";
+    ctx.beginPath(); ctx.ellipse(r.x, r.y, 6 + p * 40, 2 + p * 10, 0, 0, 6.2832); ctx.stroke();
+  }
+  /* reeds */
+  ctx.strokeStyle = mix("#243a2c", "#6f8f63", l);
+  ctx.lineWidth = 1.6;
+  for (var j = 0; j < 6; j++) {
+    var rx = cx + 74 + j * 7;
+    ctx.beginPath();
+    ctx.moveTo(rx, cy + 8);
+    ctx.quadraticCurveTo(rx + 4 + Math.sin(t + j) * 2, cy - 12, rx + 2, cy - 26 - j * 2);
+    ctx.stroke();
+  }
+}
+
+function drawMarks() {
+  for (var i = 0; i < S.marks.length; i++) {
+    var m = S.marks[i];
+    var fade = 1 - i / (S.marks.length + 6);
+    ctx.strokeStyle = "rgba(40,32,24," + (0.22 * fade) + ")";
+    ctx.lineWidth = m.w;
+    ctx.beginPath();
+    ctx.arc(m.x, m.y, m.r, m.a, m.a + 2.4);
+    ctx.stroke();
+  }
+}
+
+function drawBalls() {
+  for (var i = 0; i < S.balls.length; i++) {
+    var b = S.balls[i];
+    b.y = b.y === undefined ? groundAt(b.x) - 8 : b.y;
+    b.t = (b.t || 0) + 0.016;
+    if (b.kick && b.t > 2.2) b.kick = false;
+    var bounce = Math.abs(Math.sin(b.t * 1.5)) * (b.kick ? 14 : 1.5);
+    var y = groundAt(b.x) - 8 - bounce;
+    ctx.fillStyle = "rgba(0,0,0,0.18)";
+    ctx.beginPath(); ctx.ellipse(b.x, groundAt(b.x) - 2, 9, 3, 0, 0, 6.2832); ctx.fill();
+    ctx.fillStyle = "#b8613e";
+    ctx.beginPath(); ctx.arc(b.x, y, 8, 0, 6.2832); ctx.fill();
+    ctx.strokeStyle = "rgba(255,240,220,0.7)";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(b.x, y, 8, -1.2, 0.6); ctx.stroke();
+  }
+}
+
+function drawPiles() {
+  for (var i = 0; i < S.piles.length; i++) {
+    var p = S.piles[i];
+    for (var k = 0; k < p.n; k++) {
+      ctx.fillStyle = "rgba(230,196,132,0.95)";
+      ctx.beginPath();
+      ctx.ellipse(p.x + Math.cos(k * 2.1) * 12, groundAt(p.x) - 2 + Math.sin(k * 1.7) * 3, 2.2, 1.5, 0.4, 0, 6.2832);
+      ctx.fill();
+    }
+  }
+}
+
+function drawCritters(t) {
+  if (!isDark()) {
+    for (var i = 0; i < 3; i++) {
+      var bx = (h1(i + 7) * W + t * (12 + i * 4)) % (W + 80) - 40;
+      var by = 300 + Math.sin(t * 0.8 + i * 2) * 22 + h1(i) * 60;
+      var flap = Math.sin(t * 12 + i) * 5;
+      ctx.fillStyle = "rgba(245,226,180,0.9)";
+      ctx.beginPath();
+      ctx.ellipse(bx - 4, by, 5, 3.5, flap * 0.06, 0, 6.2832); ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(bx + 4, by, 5, 3.5, -flap * 0.06, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = "rgba(60,48,36,0.8)";
+      ctx.fillRect(bx - 0.7, by - 1, 1.4, 6);
+    }
+  } else {
+    for (var k = 0; k < 12; k++) {
+      var fx = (h1(k + 30) * W + Math.sin(t * 0.4 + k) * 60) % W;
+      var fy = 320 + h1(k + 12) * 130 + Math.cos(t * 0.9 + k * 2) * 14;
+      var a = 0.35 + 0.65 * Math.abs(Math.sin(t * 2.2 + k));
+      ctx.fillStyle = "rgba(232,226,150," + a + ")";
+      ctx.beginPath(); ctx.arc(fx, fy, 1.7, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = "rgba(232,226,150," + (a * 0.16) + ")";
+      ctx.beginPath(); ctx.arc(fx, fy, 7, 0, 6.2832); ctx.fill();
+    }
+  }
+}
+
+function drawShadow(x, y, w) {
+  ctx.fillStyle = "rgba(10,14,10,0.22)";
+  ctx.beginPath(); ctx.ellipse(x, y + 2, w, w * 0.24, 0, 0, 6.2832); ctx.fill();
+}
+
+function drawHaggis(p, t) {
+  var x = p.x;
+  var gy = groundAt(x);
+  var walking = p.plan && p.plan.phase === "walk";
+  var hop = walking ? Math.abs(Math.sin(t * 9 + p.bob)) * 4 : 0;
+  var breathe = Math.sin(t * 1.6 + p.bob) * 0.8;
+  var seed = p.bob * 6;
+  var cy = -27 + breathe * 0.5;
+  drawShadow(x, gy, 35);
+  ctx.save();
+  ctx.translate(x, gy - hop);
+  ctx.scale(p.face * 1.22, 1.22);
+
+  /* the body: a lumpy heap rather than a clean circle */
+  var bg = ctx.createRadialGradient(-7, cy - 9, 3, 0, cy, 29);
+  bg.addColorStop(0, "#d6ab6f");
+  bg.addColorStop(0.55, "#b5834b");
+  bg.addColorStop(1, "#7a5631");
+  ctx.beginPath();
+  for (var b = 0; b <= 44; b++) {
+    var ba = (b / 44) * 6.2832;
+    var br = 25 + Math.sin(ba * 3 + 1.1) * 1.3 + Math.cos(ba * 5 + 2.2) * 0.9;
+    var bx = Math.cos(ba) * br;
+    var by = cy + Math.sin(ba) * br * 0.95;
+    if (b === 0) ctx.moveTo(bx, by); else ctx.lineTo(bx, by);
+  }
+  ctx.closePath();
+  ctx.fillStyle = bg;
+  ctx.fill();
+
+  /* coat: short curls lying along the surface, densest at the rim */
+  var tones = ["#6d4c2a", "#8a6136", "#a97b47", "#c7975c", "#deb57d"];
+  ctx.lineCap = "round";
+  for (var i = 0; i < 158; i++) {
+    var a = (i / 158) * 6.2832 + Math.sin(i * 5.1) * 0.03;
+    var rr = 22.6 + h1(i * 3 + 7) * 4.2;
+    var sx = Math.cos(a) * rr;
+    var sy = cy + Math.sin(a) * rr * 0.95;
+    var len = 2.4 + h1(i + seed) * 3.6;
+    var tilt = a + (h1(i * 2 + 3) - 0.5) * 1.9;
+    var nx = Math.cos(a), ny = Math.sin(a);
+    var sh = Math.max(0, Math.min(1, 0.5 - nx * 0.3 - ny * 0.42 + (h1(i + 11) - 0.5) * 0.22));
+    ctx.strokeStyle = tones[Math.round(sh * 4)];
+    ctx.lineWidth = 1.1 + h1(i + 4) * 0.9;
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.quadraticCurveTo(sx + Math.cos(tilt) * len * 0.6, sy + Math.sin(tilt) * len * 0.6,
+      sx + Math.cos(tilt) * len, sy + Math.sin(tilt) * len);
+    ctx.stroke();
+  }
+
+  /* a few longer tufts, so the edge is not even */
+  ctx.lineWidth = 2.1;
+  for (var g2 = 0; g2 < 9; g2++) {
+    var ga = 2.1 + g2 * 0.66 + h1(g2) * 0.3;
+    var gx = Math.cos(ga) * 25;
+    var gyy = cy + Math.sin(ga) * 24;
+    ctx.strokeStyle = g2 % 2 ? "#c7975c" : "#8a6136";
+    ctx.beginPath();
+    ctx.moveTo(gx, gyy);
+    ctx.quadraticCurveTo(gx + Math.cos(ga) * 7, gyy + Math.sin(ga) * 7 - 2,
+      gx + Math.cos(ga) * 10 + (h1(g2 + 30) - 0.5) * 6, gyy + Math.sin(ga) * 9);
+    ctx.stroke();
+  }
+
+  /* eyes and face, on top of the coat */
+  var blink = p.asleep || p.blink < 0.12;
+  var fg = ctx.createRadialGradient(13, cy + 5, 2, 13, cy + 5, 20);
+  fg.addColorStop(0, "rgba(232,203,157,0.8)");
+  fg.addColorStop(0.6, "rgba(226,191,141,0.62)");
+  fg.addColorStop(1, "rgba(226,191,141,0)");
+  ctx.fillStyle = fg;
+  ctx.beginPath(); ctx.arc(14, cy + 5, 23, 0, 6.2832); ctx.fill();
+
+  ctx.fillStyle = "#e3c294";
+  ctx.beginPath(); ctx.ellipse(15, cy + 7, 11.4, 8.9, -0.06, 0, 6.2832); ctx.fill();
+
+  var eyes = [[2, cy - 7, 4.3], [16, cy - 8, 3.8]];
+  for (var e = 0; e < 2; e++) {
+    if (blink) {
+      ctx.strokeStyle = "#3a2a1c"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(eyes[e][0], eyes[e][1] + 0.9, eyes[e][2] - 0.3, 0.2, Math.PI - 0.2); ctx.stroke();
+    } else {
+      ctx.fillStyle = "#241c14";
+      ctx.beginPath(); ctx.arc(eyes[e][0], eyes[e][1], eyes[e][2], 0, 6.2832); ctx.fill();
+      ctx.fillStyle = "rgba(255,250,240,0.9)";
+      ctx.beginPath(); ctx.arc(eyes[e][0] + 1, eyes[e][1] - 1.2, 0.95, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = "rgba(120,80,45,0.25)";
+      ctx.beginPath(); ctx.arc(eyes[e][0], eyes[e][1] + 1.5, eyes[e][2] * 0.9, 0.15, Math.PI - 0.15); ctx.fill();
+    }
+  }
+
+  /* snout, nose, mouth */
+  ctx.fillStyle = "#2a211a";
+  ctx.beginPath();
+  ctx.moveTo(21.5, cy + 4.5);
+  ctx.quadraticCurveTo(26.5, cy + 3.5, 28, cy + 6.2);
+  ctx.quadraticCurveTo(25.5, cy + 9.6, 22.5, cy + 8.4);
+  ctx.quadraticCurveTo(20.6, cy + 7, 21.5, cy + 4.5);
+  ctx.fill();
+  ctx.strokeStyle = "rgba(60,40,26,0.55)"; ctx.lineWidth = 1.1;
+  ctx.beginPath(); ctx.moveTo(24.4, cy + 8.4); ctx.quadraticCurveTo(23.6, cy + 11.4, 21, cy + 11); ctx.stroke();
+
+  /* whiskers */
+  ctx.strokeStyle = "rgba(250,238,214,0.45)"; ctx.lineWidth = 0.8;
+  for (var w = 0; w < 3; w++) {
+    ctx.beginPath();
+    ctx.moveTo(24, cy + 6 + w * 1.7);
+    ctx.quadraticCurveTo(31, cy + 4 + w * 2.2, 36, cy + 2 + w * 3.2);
+    ctx.stroke();
+  }
+
+  /* ears, over the coat so they read */
+  function ear(ex, ey, rot) {
+    ctx.save(); ctx.translate(ex, ey); ctx.rotate(rot);
+    ctx.fillStyle = "#a87a45";
+    ctx.beginPath(); ctx.ellipse(0, 0, 6.4, 9.2, 0, 0, 6.2832); ctx.fill();
+    ctx.fillStyle = "#8a5c3e";
+    ctx.beginPath(); ctx.ellipse(0.5, 1.2, 3.3, 5.4, 0, 0, 6.2832); ctx.fill();
+    ctx.restore();
+  }
+  ear(-20, cy - 12, -1.15);
+  ear(17, cy - 22, 0.5);
+
+  /* the tuft on top */
+  ctx.strokeStyle = "#d5ab72"; ctx.lineWidth = 2.2; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(-10, cy - 22); ctx.quadraticCurveTo(-14, cy - 29, -8, cy - 30); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-4, cy - 23); ctx.quadraticCurveTo(-3, cy - 31, 2, cy - 29); ctx.stroke();
+
+  /* wee feet under the heap */
+  var step = walking ? Math.sin(t * 9 + p.bob) * 2.5 : 0;
+  for (var f = 0; f < 2; f++) {
+    var fx = f === 0 ? -10 : 9;
+    var lift = f === 0 ? Math.max(0, step) : Math.max(0, -step);
+    ctx.fillStyle = "#453221";
+    ctx.beginPath(); ctx.ellipse(fx, -1 - lift, 6.2, 3.4, 0, 0, 6.2832); ctx.fill();
+    ctx.strokeStyle = "#2c2118"; ctx.lineWidth = 1;
+    for (var c = 0; c < 3; c++) {
+      ctx.beginPath();
+      ctx.moveTo(fx + 1.4 + c * 1.8, -1 - lift + 1.6);
+      ctx.lineTo(fx + 3.2 + c * 1.8, -lift + 0.4);
+      ctx.stroke();
+    }
+  }
+
+  ctx.restore();
+  if (p.asleep) drawZs(x + 26, gy - 64);
+}
+
+function drawCat(p, t) {
+  var x = p.x, gy = groundAt(x);
+  var walking = p.plan && p.plan.phase === "walk";
+  var hop = walking ? Math.abs(Math.sin(t * 8 + p.bob)) * 3 : 0;
+  var breathe = Math.sin(t * 0.9 + p.bob) * 1.2;
+  drawShadow(x, gy, 38);
+  ctx.save();
+  ctx.translate(x, gy - hop);
+  ctx.scale(p.face * 1.16, 1.16);
+
+  /* tail */
+  ctx.strokeStyle = "#a8927a";
+  ctx.lineWidth = 7; ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(-22, -18);
+  ctx.quadraticCurveTo(-40, -20, -34, -38 + Math.sin(t * 1.7) * 4);
+  ctx.stroke();
+
+  /* body */
+  var bg = ctx.createLinearGradient(0, -38, 0, -2);
+  bg.addColorStop(0, "#cfbda6");
+  bg.addColorStop(1, "#b9a58c");
+  ctx.fillStyle = bg;
+  ctx.beginPath();
+  ctx.ellipse(-4, -16 + breathe * 0.3, 26, 16, 0, 0, 6.2832);
+  ctx.fill();
+
+  /* legs tucked */
+  ctx.fillStyle = "#c3b098";
+  ctx.beginPath(); ctx.ellipse(12, -6, 9, 6, 0, 0, 6.2832); ctx.fill();
+
+  /* head */
+  var hy = -36 + breathe * 0.4;
+  ctx.fillStyle = "#d4c2ab";
+  ctx.beginPath(); ctx.arc(20, hy, 14, 0, 6.2832); ctx.fill();
+
+  /* ears */
+  ctx.fillStyle = "#cfbca4";
+  ctx.beginPath(); ctx.moveTo(12, hy - 10); ctx.lineTo(10, hy - 23); ctx.lineTo(21, hy - 14); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(26, hy - 12); ctx.lineTo(31, hy - 24); ctx.lineTo(34, hy - 9); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "rgba(226,160,150,0.55)";
+  ctx.beginPath(); ctx.moveTo(13.5, hy - 11); ctx.lineTo(12.5, hy - 19); ctx.lineTo(18, hy - 13); ctx.closePath(); ctx.fill();
+
+  /* eyes */
+  var closed = p.asleep || (p.blink < 0.1);
+  if (closed) {
+    ctx.strokeStyle = "#4a3d30"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(16, hy - 1, 3, 0.2, Math.PI - 0.2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(26, hy - 1, 3, 0.2, Math.PI - 0.2); ctx.stroke();
+  } else {
+    ctx.fillStyle = "#3d342a";
+    ctx.beginPath(); ctx.ellipse(16, hy - 1, 2.2, 3, 0, 0, 6.2832); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(26, hy - 1, 2.2, 3, 0, 0, 6.2832); ctx.fill();
+  }
+  /* nose + whiskers */
+  ctx.fillStyle = "#c98f86";
+  ctx.beginPath(); ctx.moveTo(20, hy + 6); ctx.lineTo(23, hy + 6); ctx.lineTo(21.5, hy + 8); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = "rgba(120,104,86,0.45)"; ctx.lineWidth = 0.8;
+  ctx.beginPath(); ctx.moveTo(23, hy + 6); ctx.lineTo(36, hy + 4); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(23, hy + 7); ctx.lineTo(36, hy + 9); ctx.stroke();
+
+  /* stripes */
+  ctx.strokeStyle = "rgba(120,101,80,0.35)"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(-16, -26); ctx.quadraticCurveTo(-12, -18, -16, -12); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-4, -29); ctx.quadraticCurveTo(0, -20, -4, -13); ctx.stroke();
+  ctx.restore();
+  if (p.asleep) drawZs(x + 30, gy - 52);
+}
+
+function drawZs(x, y) {
+  var t = performance.now() / 1000;
+  ctx.fillStyle = "rgba(246,240,222,0.65)";
+  ctx.font = "italic 13px ui-monospace, monospace";
+  for (var i = 0; i < 3; i++) {
+    var p = ((t * 0.35 + i * 0.33) % 1);
+    ctx.globalAlpha = 1 - p;
+    ctx.fillText("z", x + Math.sin(p * 5 + i) * 8, y - p * 34);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawNotes() {
+  for (var i = S.notes.length - 1; i >= 0; i--) {
+    var n = S.notes[i];
+    n.age += 1 / 60;
+    if (n.age > 2.4) { S.notes.splice(i, 1); continue; }
+    var p = n.age / 2.4;
+    ctx.globalAlpha = 1 - p;
+    ctx.fillStyle = "#f6ead2";
+    ctx.font = "15px ui-monospace, monospace";
+    ctx.fillText(pickNote(n.seed), n.x + Math.sin(p * 6) * 12, n.y - p * 52);
+    ctx.globalAlpha = 1;
+  }
+}
+function pickNote(seed) {
+  var notes = ["\u266a", "\u266b", "\u2669"];
+  return notes[(seed * 7) % notes.length | 0];
+}
+function addNote(x, y) {
+  S.notes.push({ x: x, y: y, age: 0, seed: Math.random() * 9 | 0 });
+}
+
+function drawWeather(t) {
+  if (S.weather === "rain") {
+    ctx.strokeStyle = "rgba(200,220,235,0.35)";
+    ctx.lineWidth = 1;
+    for (var i = 0; i < 90; i++) {
+      var rx = (h1(i * 2) * W + t * 30) % W;
+      var ry = (h1(i * 7) * H + t * 620) % H;
+      ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 3, ry + 12); ctx.stroke();
+    }
+    ctx.fillStyle = "rgba(40,60,70,0.14)";
+    ctx.fillRect(0, 0, W, H);
+  } else if (S.weather === "mist") {
+    var g = ctx.createLinearGradient(0, GROUND - 160, 0, H);
+    g.addColorStop(0, "rgba(220,226,214,0)");
+    g.addColorStop(0.6, "rgba(220,226,214,0.2)");
+    g.addColorStop(1, "rgba(220,226,214,0.06)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, GROUND - 160, W, H - GROUND + 160);
+  } else if (S.weather === "cloudy") {
+    ctx.fillStyle = "rgba(40,46,54,0.1)";
+    ctx.fillRect(0, 0, W, H);
+  }
+}
+
+function drawFrame(t, dt) {
+  ctx.clearRect(0, 0, W, H);
+  drawSky(t);
+  drawHills();
+  drawHaze();
+  drawGround();
+  drawCottage(t);
+  drawTree(t);
+  drawPond(t);
+  drawRock();
+  drawFeeder(t);
+  drawMarks();
+  drawPiles();
+  drawBalls();
+  drawCritters(t);
+  for (var i = 0; i < S.pets.length; i++) {
+    var p = S.pets[i];
+    if (p.kind === "cat") drawCat(p, t); else drawHaggis(p, t);
+  }
+  drawNotes();
+  drawWeather(t);
+
+  /* dusk warmth + vignette */
+  var l = lightLevel();
+  if (l < 0.9) {
+    ctx.fillStyle = "rgba(22,28,52," + (0.26 * (1 - l)) + ")";
+    ctx.fillRect(0, 0, W, H);
+  }
+  var vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, H * 0.95);
+  vg.addColorStop(0, "rgba(0,0,0,0)");
+  vg.addColorStop(1, "rgba(6,8,10,0.45)");
+  ctx.fillStyle = vg;
+  ctx.fillRect(0, 0, W, H);
+}
+
+/* ========================================================================
+   the page around it
+   ======================================================================== */
+var tool = "hand";
+var mouse = { x: -99, y: -99, over: false };
+var hoverPet = null;
+var lastUiPaint = 0;
+var lastSave = 0;
+
+function $(id) { return document.getElementById(id); }
+
+function bindUI() {
+  var tools = document.querySelectorAll("[data-tool]");
+  for (var i = 0; i < tools.length; i++) {
+    tools[i].addEventListener("click", function () {
+      tool = this.getAttribute("data-tool");
+      var all = document.querySelectorAll("[data-tool]");
+      for (var k = 0; k < all.length; k++) all[k].classList.toggle("on", all[k] === this);
+      var hint = $("hint");
+      if (hint) hint.textContent = toolText(tool);
+    });
+  }
+  var speeds = document.querySelectorAll("[data-speed]");
+  for (var j = 0; j < speeds.length; j++) {
+    speeds[j].addEventListener("click", function () {
+      S.speed = parseFloat(this.getAttribute("data-speed"));
+      var all = document.querySelectorAll("[data-speed]");
+      for (var k = 0; k < all.length; k++) all[k].classList.toggle("on", all[k] === this);
+      $("btn-pause").textContent = "pause";
+      S.paused = false;
+    });
+  }
+  $("btn-pause").addEventListener("click", function () {
+    S.paused = !S.paused;
+    this.textContent = S.paused ? "run" : "pause";
+  });
+  $("btn-away").addEventListener("click", showAwayModal);
+  $("btn-adopt").addEventListener("click", function () {
+    if (entitlement()) {
+      if (addCompanion()) { saveGame(); renderAll(); closeModal(); }
+      openModal("<p>the companion is already here. look for the cat.</p><div class=row><button class=soft onclick=window.location.href='./adopt.html'>manage the plan</button><button onclick=window.closeModal()>close</button></div>");
+    } else {
+      window.location.href = "./adopt.html";
+    }
+  });
+  $("btn-config").addEventListener("click", showSettings);
+  $("link-reset").addEventListener("click", function (e) {
+    e.preventDefault();
+    openModal("<p>start over? hamish, his memories and his diary will go, and a new one will arrive.</p><div class=row><button id=do-reset>start a new one</button><button class=soft onclick=window.closeModal()>keep this one</button></div>");
+    $("do-reset").addEventListener("click", function () {
+      S = freshState(); saveGame(); closeModal(); renderAll();
+    });
+  });
+  $("talk").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var input = $("say");
+    var text = input.value;
+    input.value = "";
+    talkToPet(text);
+    renderLog();
+  });
+  var modal = $("modal");
+  modal.addEventListener("click", function (e) { if (e.target === modal) closeModal(); });
+  document.addEventListener("keydown", function (e) {
+    if (e.target && /input|textarea/i.test(e.target.tagName)) return;
+    if (e.key === " " || e.key === "k") { e.preventDefault(); $("btn-pause").click(); }
+    if (e.key === "1") $("[data-tool=hand]").click();
+    if (e.key === "2") $("[data-tool=seed]").click();
+    if (e.key === "3") $("[data-tool=ball]").click();
+    if (e.key === "4") $("[data-tool=bell]").click();
+    if (e.key === "Escape") closeModal();
+  });
+  cv.addEventListener("pointermove", onMove);
+  cv.addEventListener("pointerleave", function () { mouse.over = false; cv.style.cursor = "crosshair"; });
+  cv.addEventListener("pointerdown", onPointer);
+  window.addEventListener("pagehide", saveGame);
+  document.addEventListener("visibilitychange", function () { if (document.hidden) saveGame(); });
+}
+
+function toolText(t) {
+  if (t === "seed") return "click the ground to scatter seeds";
+  if (t === "ball") return "click the ground to drop a ball";
+  if (t === "bell") return "click to ring the bell";
+  return "click hamish to pet him \u00b7 hover to see what he is thinking";
+}
+
+function logicalPoint(e) {
+  var r = cv.getBoundingClientRect();
+  return {
+    x: (e.clientX - r.left) / r.width * W,
+    y: (e.clientY - r.top) / r.height * H
+  };
+}
+
+function petAt(x, y) {
+  var best = null, bd = 52;
+  for (var i = 0; i < S.pets.length; i++) {
+    var p = S.pets[i];
+    var d = Math.hypot(p.x - x, (groundAt(p.x) - 26) - y);
+    if (d < bd) { bd = d; best = p; }
+  }
+  return best;
+}
+
+function onMove(e) {
+  var pt = logicalPoint(e);
+  mouse.x = pt.x; mouse.y = pt.y; mouse.over = true;
+  hoverPet = petAt(pt.x, pt.y);
+  cv.style.cursor = hoverPet ? "pointer" : "crosshair";
+}
+
+function onPointer(e) {
+  var hintEl = document.getElementById("hint");
+  if (hintEl) hintEl.classList.add("gone");
+  var pt = logicalPoint(e);
+  var x = clamp(pt.x, 40, W - 40);
+  if (tool === "hand") {
+    var p = petAt(pt.x, pt.y);
+    if (p) {
+      p.needs.social = clamp(p.needs.social + 0.3, 0, 1);
+      p.needs.tidy = clamp(p.needs.tidy + 0.08, 0, 1);
+      p.needs.fun = clamp(p.needs.fun + 0.05, 0, 1);
+      S.stats.petting++;
+      sayNow(p, pick(["oh.", "yes. there. thank you.", "i am not made of fluff, but carry on.", "mmm.", "mind the tuft."]), 5);
+      addNote(p.x, 140);
+      S.ripples.push({ x: p.x, y: groundAt(p.x) - 10, age: 0, life: 0.6 });
+      if (S.stats.petting === 1) remember("was touched, very gently, by a large warm thing", 1.6);
+    } else {
+      /* a click on empty grass is an invitation */
+      for (var i = 0; i < S.pets.length; i++) {
+        var q = S.pets[i];
+        q.face = x > q.x ? 1 : -1;
+      }
+      if (S.pets[0]) sayNow(S.pets[0], pick(["hmm?", "what is over there.", "i see you."]), 3);
+    }
+    return;
+  }
+  if (tool === "seed") {
+    S.piles.push({ x: x, n: 4 });
+    if (S.piles.length > 4) S.piles.shift();
+    return;
+  }
+  if (tool === "ball") {
+    S.balls.push({ x: x, t: 0, kick: true });
+    if (S.balls.length > 2) S.balls.shift();
+    return;
+  }
+  if (tool === "bell") {
+    S.ripples.push({ x: x, y: groundAt(x) - 40, age: 0, life: 0.8 });
+    for (var j = 0; j < S.pets.length; j++) {
+      var pet = S.pets[j];
+      pet.face = x > pet.x ? 1 : -1;
+      pet.needs.social = clamp(pet.needs.social + 0.1, 0, 1);
+      sayNow(pet, pick(["?", "oh. a bell.", "coming."]), 4);
+      if (chance(0.55) && !pet.asleep) {
+        pet.plan = { act: actionById("visit"), x: clamp(x + rnd(-30, 30), 60, W - 60), phase: "walk", elapsed: 0, dur: 30, since: 0 };
+      }
+    }
+  }
+}
+
+/* ---------- painting the page ------------------------------------------ */
+function renderAll() {
+  renderMeters();
+  renderMemory();
+  renderJournal();
+  renderLog();
+  renderAIState();
+  syncClock();
+}
+
+function renderMeters() {
+  var p = S.pets[0];
+  if (!p) return;
+  var labels = { food: "food", rest: "rest", fun: "fun", social: "social", tidy: "tidy" };
+  var order = ["food", "rest", "fun", "social", "tidy"];
+  var html = "";
+  for (var i = 0; i < order.length; i++) {
+    var k = order[i];
+    var v = Math.round(p.needs[k] * 100);
+    var col = v < 25 ? "#c96f4f" : v < 50 ? "#c9a24f" : "#e8b86d";
+    html += "<div class=meter><span>" + labels[k] + "</span><div class=track><div class=fill style=\"width:" + v + "%;background:" + col + "\"></div></div><b>" + v + "</b></div>";
+  }
+  $("meters").innerHTML = html;
+  var line = "feeling <em>" + p.mood + "</em>. ";
+  if (p.plan) {
+    line += p.plan.phase === "walk" ? "walking to " + placeName(p.plan.act) + "." : p.plan.act.label + ".";
+  } else if (p.asleep) {
+    line += "asleep.";
+  } else {
+    line += "deciding what to do.";
+  }
+  var thought = p.thought || "";
+  $("now").innerHTML = line + (thought ? " <span style=\"color:#8a7f70\">(" + escapeHtml(thought) + ")</span>" : "");
+  if (S.pets.length > 1) {
+    var c = "and " + S.pets[1].name + " is " + S.pets[1].mood + ".";
+    $("now").innerHTML += " <span style=\"color:#8a7f70\">" + c + "</span>";
+  }
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]; });
+}
+
+function renderMemory() {
+  var el = $("memory");
+  if (!S.memory.length) { el.innerHTML = "<li class=empty>nothing yet. he has only just arrived.</li>"; return; }
+  var html = "";
+  for (var i = 0; i < Math.min(6, S.memory.length); i++) {
+    var m = S.memory[i];
+    html += "<li><span class=when>day " + m.day + "</span><span>" + escapeHtml(m.text) + "</span></li>";
+  }
+  el.innerHTML = html;
+}
+
+function renderJournal() {
+  var el = $("journal");
+  if (!S.journal.length) { el.innerHTML = "<p class=empty>the first page is blank. it fills itself in at the end of the day.</p>"; return; }
+  var html = "";
+  for (var i = 0; i < Math.min(4, S.journal.length); i++) {
+    var j = S.journal[i];
+    html += "<div class=journal-entry><div class=day>day " + j.day + " \u00b7 " + (j.mood || "") + "</div><p>" + escapeHtml(j.text) + "</p></div>";
+  }
+  if (S.journal.length > 4) html += "<p class=meta>" + (S.journal.length - 4) + " earlier pages, kept.</p>";
+  el.innerHTML = html;
+}
+
+function renderLog() {
+  var el = $("log");
+  if (!el) return;
+  var html = "";
+  for (var i = 0; i < Math.min(10, S.log.length); i++) {
+    var l = S.log[i];
+    html += "<div class=\"" + (l.who === "you" ? "you" : "pet") + "\">" + (l.who === "you" ? "you: " : l.who === "system" ? "" : l.who + ": ") + escapeHtml(l.text) + "</div>";
+  }
+  el.innerHTML = html;
+  el.scrollTop = 0;
+}
+
+function renderAIState() {
+  var cfg = S.settings.ai || {};
+  var el = $("ai-state");
+  if (cfg.endpoint) el.innerHTML = "the model is wired in: <span style=\"color:#a8977c\">" + escapeHtml(cfg.model || "default") + "</span>. when it fails, the small brain answers.";
+  else el.innerHTML = "a small local mind writes the replies. <a href=\"#\" id=\"ai-link\">connect a model</a> if you want more.";
+  var link = $("ai-link");
+  if (link) link.addEventListener("click", function (e) { e.preventDefault(); showSettings(); });
+}
+
+function syncClock() {
+  var p = S.pets[0];
+  var names = S.pets.map(function (x) { return x.name; }).join(" & ");
+  $("clock").textContent = "day " + S.day + " \u00b7 " + timeText(S.t) + " \u00b7 " + S.weather + (S.paused ? " \u00b7 paused" : "");
+  if (hoverPet) cv.title = hoverPet.name + " \u2014 " + hoverPet.mood + (hoverPet.thought ? " \u00b7 " + hoverPet.thought : "");
+  else cv.title = names + " live here";
+}
+
+/* ---------- the bubble that follows the animal -------------------------- */
+function updateBubble() {
+  var b = $("bubble");
+  var speaker = null;
+  for (var i = 0; i < S.pets.length; i++) {
+    if (S.pets[i].speech && S.pets[i].speechUntil > performance.now()) speaker = S.pets[i];
+  }
+  if (!speaker) {
+    if (!hoverPet) { b.hidden = true; return; }
+    b.hidden = false;
+    b.innerHTML = "<span style=\"opacity:.6\">thinking:</span> " + escapeHtml(hoverPet.thought || hoverPet.mood);
+    placeBubble(hoverPet.x, groundAt(hoverPet.x) - 64);
+    return;
+  }
+  b.hidden = false;
+  b.innerHTML = escapeHtml(speaker.speech) + (S.pets.length > 1 && speaker.kind === "cat" ? "<small>dot</small>" : "");
+  placeBubble(speaker.x, groundAt(speaker.x) - 64);
+}
+
+function placeBubble(x, y) {
+  var b = $("bubble");
+  var left = clamp(x / W * 100, 12, 88);
+  var top = clamp(y / H * 100, 8, 92);
+  b.style.left = left + "%";
+  b.style.top = top + "%";
+}
+
+/* ---------- modals ------------------------------------------------------ */
+function openModal(html) {
+  $("modal-card").innerHTML = html;
+  $("modal").hidden = false;
+}
+function closeModal() { $("modal").hidden = true; }
+window.closeModal = closeModal;
+
+function showSettings() {
+  var cfg = S.settings.ai || {};
+  openModal(
+    "<h2>connect a model</h2>" +
+    "<p>the small brain already lives here: it wants things, remembers them and talks without a network. " +
+    "if you want the animal to speak with an actual language model, point it at an OpenAI-compatible endpoint.</p>" +
+    "<p style=\"font-size:12px;color:#7a6d5d\">this key is stored in your browser and sent straight to the endpoint. that is fine for your own machine and a bad idea on a public site. for strangers, put a proxy in front of it.</p>" +
+    "<label>endpoint</label><input id=ai-ep placeholder=https://api.openai.com/v1/chat/completions value=\"" + escapeAttr(cfg.endpoint) + "\">" +
+    "<label>model</label><input id=ai-model placeholder=gpt-4o-mini value=\"" + escapeAttr(cfg.model) + "\">" +
+    "<label>key</label><input id=ai-key type=password placeholder=sk-... value=\"" + escapeAttr(cfg.key) + "\">" +
+    "<div class=row><button id=ai-save>save</button><button class=soft onclick=window.closeModal()>cancel</button></div>"
+  );
+  $("ai-save").addEventListener("click", function () {
+    S.settings.ai = { endpoint: $("ai-ep").value.trim(), model: $("ai-model").value.trim(), key: $("ai-key").value.trim() };
+    saveGame(); renderAIState(); closeModal();
+  });
+}
+
+function escapeAttr(s) { return String(s || "").replace(/"/g, "&quot;").replace(/</g, "&lt;"); }
+
+function showAwayModal() {
+  var p = S.pets[0];
+  var html = "<h2>while you were away</h2>";
+  if (!S.lastAway) {
+    html += "<p>nothing has happened yet that you missed. the world is small and it keeps its own time.</p>";
+  } else {
+    var a = S.lastAway.away;
+    var days = S.lastAway.days || 0;
+    var real = friendly(S.lastAway.realMins || 1);
+    var bits = [];
+    if (a.eat) bits.push("ate " + num(a.eat) + " time" + (a.eat > 1 ? "s" : ""));
+    if (a.nap) bits.push("slept " + num(a.nap) + " time" + (a.nap > 1 ? "s" : ""));
+    if (a.play) bits.push("played at the pond");
+    if (a.draw) bits.push("drew something with a stick");
+    if (a.watch) bits.push("watched the sky");
+    if (a.sing) bits.push("sang");
+    if (a.explore) bits.push("wandered about");
+    html += "<p>you were gone for " + real + ". the world did not stop: it got through " + (days > 0 ? num(days) + " day" + (days > 1 ? "s" : "") : "most of a day") + " on its own.</p>";
+    var who = S.pets.length > 1 ? S.pets.map(function (x) { return x.name; }).join(" and ") : p.name;
+    html += "<p>in that time " + who + " " + (bits.length ? bits.join(", ") : "mostly sat still") + ".</p>";
+    var m = S.memory[0];
+    if (m) html += "<p>" + (S.pets.length > 1 ? "someone" : p.name) + " has been thinking about the time " + (S.pets.length > 1 ? "they " : "he ") + escapeHtml(m.text) + ".</p>";
+    html += "<p style=\"color:#7a6d5d;font-size:12px\">it is " + timeText(S.t) + " on day " + S.day + " now. the diary has the rest.</p>";
+  }
+  html += "<div class=row><button onclick=window.closeModal()>go back in</button></div>";
+  openModal(html);
+}
+
+function friendly(mins) {
+  if (mins < 90) return Math.round(mins) + " minutes";
+  var h = mins / 60;
+  if (h < 36) return Math.round(h) + " hours";
+  return Math.round(h / 24) + " days";
+}
+
+/* ---------- the loop ---------------------------------------------------- */
+var lastFrame = 0;
+
+function frame(now) {
+  var dtReal = lastFrame ? Math.min(0.08, (now - lastFrame) / 1000) : 0;
+  lastFrame = now;
+  var tsec = now / 1000;
+  if (dtReal > 0 && !S.paused) {
+    var dtGame = dtReal * S.speed;
+    advanceTime(dtGame);
+    for (var i = 0; i < S.pets.length; i++) {
+      var p = S.pets[i];
+      updatePet(p, dtGame);
+      p.blink -= dtReal;
+      if (p.blink <= 0) p.blink = rnd(1.8, 6);
+      if (!p.plan && !p.asleep && mouse.over && Math.abs(mouse.x - p.x) < 240) p.face = mouse.x > p.x ? 1 : -1;
+    }
+  }
+  drawFrame(tsec, dtReal);
+  updateBubble();
+  if (now - lastUiPaint > 400) {
+    lastUiPaint = now;
+    renderMeters();
+    syncClock();
+    renderMemory();
+  }
+  if (now - lastSave > 10000) { lastSave = now; saveGame(); }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- offline ----------------------------------------------------- */
+function catchUp() {
+  var elapsed = Date.now() - (S.lastSeen || Date.now());
+  var realMins = elapsed / 60000;
+  if (realMins < 12 / 60) return;
+  var gameMins = Math.min(elapsed / 1000, 2880);
+  if (gameMins < 12) return;
+  var away = simulateAway(gameMins);
+  S.lastAway = {
+    realMins: realMins,
+    gameMins: gameMins,
+    days: Math.floor(gameMins / 1440),
+    capped: elapsed / 1000 > 2880,
+    away: away,
+    at: Date.now()
+  };
+  saveGame();
+  setTimeout(showAwayModal, 700);
+}
+
+function maybeEntitle() {
+  try {
+    var u = new URL(window.location.href);
+    var sid = u.searchParams.get("session_id");
+    if (!sid || !PETWORLD.apiBase) return;
+    fetch(PETWORLD.apiBase.replace(/\/$/, "") + "/entitlement?session=" + encodeURIComponent(sid))
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data && data.plan) {
+          localStorage.setItem(ENT_KEY, JSON.stringify({ plan: data.plan, expires: data.expires || null, ref: sid, at: Date.now() }));
+          if (addCompanion()) { saveGame(); renderAll(); openModal("<p>the companion is here. a cat called dot. it will find its own place in the world.</p><div class=row><button onclick=window.closeModal()>go and watch</button></div>"); }
+        }
+      })
+      .catch(function () { /* the payment is still real, the browser is just offline */ });
+  } catch (err) { /* old browser, no URL */ }
+}
+
+/* ---------- boot -------------------------------------------------------- */
+function boot() {
+  S = loadGame();
+  initCanvas();
+  bindUI();
+  if (entitlement()) addCompanion();
+  renderAll();
+  catchUp();
+  saveGame();
+  maybeEntitle();
+  requestAnimationFrame(frame);
+  if (entitlement()) $("btn-adopt").textContent = "dot is here";
+  setTimeout(function () {
+    var h = document.getElementById("hint");
+    if (h) h.classList.add("gone");
+  }, 16000);
+}
+
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+else boot();
+
+})();
+</script>
+</body></html>
