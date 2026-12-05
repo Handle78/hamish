@@ -35,7 +35,7 @@ button.on{background:var(--warm);color:#1b1712;border-color:var(--warm)}
 #diary .empty{color:#6f6559;font-style:italic;font-size:12px}
 #loading{position:fixed;inset:0;z-index:20;background:#0d0b09;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:#9a8d7b;font-size:12px;letter-spacing:.12em;text-transform:uppercase;transition:opacity .8s}
 #loading.gone{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .8s,visibility 0s .8s}
-@media (max-width:640px){#diary{left:14px;right:14px;width:auto;top:52px}#bottom{align-items:stretch}.meters{grid-template-columns:52px 1fr;width:100%}#hint{bottom:206px;font-size:10px;white-space:normal;max-width:84vw;text-align:center}.topright{right:10px;top:10px}}
+@media (max-width:640px){#diary{left:14px;right:14px;width:auto;top:52px}#bottom{left:8px;right:8px;bottom:8px;align-items:flex-end;gap:6px;flex-wrap:nowrap}#bottom .panel{padding:8px 9px}.meters{grid-template-columns:42px 72px;gap:4px 6px;font-size:9.5px}.panel .row button{padding:5px 7px;font-size:10.5px}#hint{bottom:150px;font-size:9.5px;white-space:normal;max-width:92vw;text-align:center;line-height:1.4}.topright{right:8px;top:8px}.top{left:8px;top:8px}.badge{font-size:10px;padding:3px 8px}#bubble{max-width:210px;font-size:11.5px}}
 </style>
 </head>
 <body>
@@ -52,6 +52,7 @@ button.on{background:var(--warm);color:#1b1712;border-color:var(--warm)}
 <aside id="diary" hidden><h3>his diary</h3><div id="entries"></div></aside>
 <script type="module">
 import * as THREE from "./vendor/three.module.js";
+import {buildTown} from "./town.js";
 
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
@@ -68,7 +69,7 @@ renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.04;
 
 const scene=new THREE.Scene();
-scene.fog=new THREE.Fog(0xcfe0dc,36,100);
+scene.fog=new THREE.Fog(0xcfe0dc,70,190);
 const camera=new THREE.PerspectiveCamera(46,1,0.1,500);
 
 /* ---------- the shape of the land ---------- */
@@ -79,7 +80,9 @@ function hAt(x,z){
   let h=0.28*Math.sin(x*0.33)*Math.cos(z*0.29)+0.18*Math.sin((x+z)*0.21);
   h+=2.6*Math.exp(-(((x+13)*(x+13)+(z+13)*(z+13))/70));
   h-=0.92*Math.exp(-(((x-POND.x)*(x-POND.x)+(z-POND.z)*(z-POND.z))/7));
-  h-=smoothstep(17,29,r)*5.4;
+  h-=smoothstep(60,78,r)*6.4;
+  const tm=(1-smoothstep(16,21,Math.abs(x-41)))*(1-smoothstep(9,14,Math.abs(z-1)));
+  h=lerp(h,0.18,tm*0.94);
   return h;
 }
 const POND_Y=hAt(POND.x,POND.z)+0.62;
@@ -110,13 +113,14 @@ scene.add(hemi);
 const sunLight=new THREE.DirectionalLight(0xffe9c4,2.2);
 sunLight.castShadow=true;
 sunLight.shadow.mapSize.set(2048,2048);
-sunLight.shadow.camera.left=-30;
-sunLight.shadow.camera.right=30;
-sunLight.shadow.camera.top=30;
-sunLight.shadow.camera.bottom=-30;
-sunLight.shadow.camera.far=120;
+sunLight.shadow.camera.left=-26;
+sunLight.shadow.camera.right=26;
+sunLight.shadow.camera.top=26;
+sunLight.shadow.camera.bottom=-26;
+sunLight.shadow.camera.far=150;
 sunLight.shadow.bias=-0.0006;
 scene.add(sunLight);
+scene.add(sunLight.target);
 const sunDisc=new THREE.Mesh(new THREE.SphereGeometry(3.4,18,12),new THREE.MeshBasicMaterial({color:0xfff1c8,fog:false}));
 scene.add(sunDisc);
 const moonDisc=new THREE.Mesh(new THREE.SphereGeometry(2.3,18,12),new THREE.MeshBasicMaterial({color:0xe9ecdf,fog:false}));
@@ -136,7 +140,7 @@ const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xf6f0de,si
 scene.add(stars);
 
 /* ---------- land ---------- */
-const terrainGeo=new THREE.PlaneGeometry(64,64,80,80);
+const terrainGeo=new THREE.PlaneGeometry(190,190,140,140);
 terrainGeo.rotateX(-Math.PI/2);
 {
   const pos=terrainGeo.attributes.position;
@@ -261,7 +265,7 @@ const tree=new THREE.Group();
 
 /* pines on the far rim */
 for(let i=0;i<11;i++){
-  const a=i/11*6.28+0.4,r=rnd(20,25);
+  const a=0.95+i/11*4.4,r=rnd(38,45);
   const x=Math.cos(a)*r,z=Math.sin(a)*r;
   const g=new THREE.Group();
   const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.28,2.2,5),shade(0x6d4e34));
@@ -433,6 +437,9 @@ flyGeo.setAttribute("position",new THREE.Float32BufferAttribute(flyPos,3));
 const fireflies=new THREE.Points(flyGeo,new THREE.PointsMaterial({color:0xffe6a0,size:0.16,transparent:true,opacity:0,depthWrite:false}));
 scene.add(fireflies);
 
+/* ---------- the town on the east side ---------- */
+const town=buildTown({scene:scene,hAt:hAt});
+
 /* ---------- hamish ---------- */
 function buildHamish(){
   const group=new THREE.Group();
@@ -524,11 +531,11 @@ const hamish=buildHamish();
 scene.add(hamish.group);
 
 /* ---------- the animal ---------- */
-const h={x:0,z:3,face:-0.95,needs:{food:0.72,rest:0.8,fun:0.66,social:0.7},plan:null,manual:null,idle:2,walking:false,step:0,bounce:0,asleep:false};
+const h={x:0,z:3,face:-0.95,needs:{food:0.72,rest:0.8,fun:0.66,social:0.7},plan:null,manual:null,idle:2,walking:false,step:0,bounce:0,asleep:false,townSeen:false,townUntil:-1,lastTown:-999,townTrip:0,returning:false,lastAct:null,nextTownDay:2};
 const G={day:1,t:7*60,speed:1,paused:false,weather:"clear"};
 const SPOTS={
   nest:{x:11,z:6,label:"the nest"},
-  tree:{x:-3,z:-8,label:"under the tree"},
+  tree:{x:1.5,z:-9,label:"under the tree"},
   feeder:{x:-5,z:2,label:"the feeder"},
   pond:{x:POND.x,z:POND.z,label:"the pond"},
   rock:{x:-9.5,z:0,label:"the warm rock"},
@@ -537,6 +544,7 @@ const SPOTS={
   shade:{x:1,z:-5,label:"the shade"},
   edge:{x:0,z:19,label:"the edge of the world"}
 };
+Object.assign(SPOTS,town.spots);
 
 const ACTIONS=[
   {id:"eat",need:"food",site:"feeder",base:1.05,dur:[24,38],label:"eating",rate:0.023,lines:["crumbs. good.","one more.","the tin is generous today."]},
@@ -547,32 +555,67 @@ const ACTIONS=[
   {id:"visit",need:"social",site:"cottage",base:0.8,dur:[35,55],label:"visiting",rate:0.022,lines:["anyone home.","the step is warm.","i will wait a while."]},
   {id:"drink",need:"food",site:"pond",base:0.45,dur:[14,22],label:"drinking",rate:0.014,lines:["cold.","the pond tastes like rain.","that is better."]},
   {id:"sing",need:"fun",site:"hill",base:0.55,dur:[24,40],label:"singing",rate:0.018,lines:["a small song.","nobody is listening. that is fine.","la."]},
-  {id:"watch",need:"social",site:"edge",base:0.5,dur:[40,65],label:"watching",rate:0.014,lines:["the edge of the world.","something moved out there.","i wonder who lives across the water."]}
+  {id:"watch",need:"social",site:"edge",base:0.5,dur:[40,65],label:"watching",rate:0.014,lines:["the edge of the world.","something moved out there.","i wonder who lives across the water."]},
+  {id:"museum",need:"fun",site:"museum",base:0.82,dur:[45,75],label:"looking at the exhibits",rate:0.017,town:true,lines:["a bone from something enormous.","the label says do not touch.","i am looking at a painting of a hill.","small things, all in cases."]},
+  {id:"cafe",need:"social",site:"cafe",base:0.78,dur:[40,70],label:"sitting in the cafe",rate:0.019,town:true,lines:["the screen is warm.","a coffee. i am not sure about it.","someone left a chair facing the window.","i like the hum of this place."]},
+  {id:"shops",need:"fun",site:"shops",base:0.66,dur:[30,55],label:"looking around the shops",rate:0.016,town:true,lines:["tins. so many tins.","i have no money for the good biscuits.","the shopkeeper is not here.","a shelf of books taller than me."]},
+  {id:"studio",need:"fun",site:"studio",base:0.76,dur:[45,75],label:"wandering the studios",rate:0.018,town:true,lines:["paint smells like rain.","i could make something.","the drum is louder than me.","someone has left a half finished sky."]},
+  {id:"plaza",need:"social",site:"plaza",base:0.52,dur:[28,48],label:"sitting in the square",rate:0.015,town:true,lines:["the fountain.","pigeons.","a city is just a lot of small places.","i can hear the clock from here."]},
+  {id:"return",need:"rest",site:"nest",base:0,dur:[4,8],label:"heading home",rate:0,lines:["time to go back.","the hill is quiet."]}
 ];
-const PHOTO=["hill","cottage","shade","rock","pond","edge"];
+const PHOTO=["hill","cottage","shade","rock","pond","edge","nest"];
 
 function distTo(x,z){return Math.hypot(x-h.x,z-h.z);}
 function siteFor(act){
-  if(act.site==="random"){const s=SPOTS[pick(PHOTO)];return {x:s.x+rnd(-2,2),z:s.z+rnd(-2,2)};}
+  if(act.site==="random"){
+    let pool=PHOTO;
+    if(act.id==="explore"&&h.townSeen&&G.t-h.lastTown>600&&G.t>540&&G.t<1080&&Math.random()<0.3)pool=["museum","cafe","shops","studio","plaza"];
+    const s=SPOTS[pick(pool)];return {x:s.x+rnd(-2,2),z:s.z+rnd(-2,2)};
+  }
   const s=SPOTS[act.site]||SPOTS.hill;
   return {x:s.x+rnd(-1.2,1.2),z:s.z+rnd(-1.2,1.2)};
 }
 function chooseAction(){
+  if(h.returning&&h.x>26)return ACTIONS[ACTIONS.length-1];
+  const hh=G.t/60;
+  if(h.x>26&&(hh>=21||hh<6)){h.returning=true;return ACTIONS[ACTIONS.length-1];}
+  if(h.x<=26&&!h.returning&&(hh>=22||hh<6))return ACTIONS.find(function(a){return a.id==="nap";});
+  if(h.townTrip<=0&&!h.returning&&(h.townSeen||G.day>=2)&&G.day>=h.nextTownDay&&h.needs.food>0.3&&h.needs.rest>0.22&&hh>=9&&hh<17){
+    h.nextTownDay=G.day+1;
+    return Object.assign({},ACTIONS.find(function(a){return a.id==="explore";}),{site:pick(["museum","cafe","shops","studio","plaza"])});
+  }
+  if(h.x>26&&h.townTrip>0&&h.needs.food>0.12){
+    let best=null,bs=-1;
+    for(const a of ACTIONS){
+      if(!a.town)continue;
+      let s=a.base*Math.pow(clamp(1-h.needs[a.need],0,1),1.2)+Math.random()*0.22;
+      if(a.id===h.lastAct)s*=0.55;
+      if(s>bs){bs=s;best=a;}
+    }
+    if(best)return best;
+  }
   let best=null,bs=0.13;
   for(const a of ACTIONS){
     let s=a.base*Math.pow(clamp(1-h.needs[a.need],0,1),1.45);
     if(!s)continue;
     const t=siteFor(a);
-    s-=distTo(t.x,t.z)*0.012;
+    s-=distTo(t.x,t.z)*0.0045;
+    if(a.town){
+      s*=h.townSeen?(G.t<h.townUntil?2.3:1.15):1.8;
+      const hh=G.t/60;
+      if(hh>22||hh<6)s*=0.35;
+    }
+    if(a.id==="explore"&&h.townSeen&&G.t-h.lastTown>240)s*=1.6;
     if(a.id==="nap"&&lightLevel()<0.3)s*=1.6;
     if(a.id==="bask"&&lightLevel()<0.3)s*=0.2;
     s*=0.85+Math.random()*0.3;
     if(s>bs){bs=s;best=a;}
   }
-  return best||ACTIONS[0];
+  return best||ACTIONS.find(function(a){return a.id==="explore";});
 }
 function startPlan(act,spot,extra){
   if(!spot)spot=siteFor(act);
+  if(spot.x>26&&h.townTrip<=0&&!h.returning)h.townTrip=3;
   h.plan={act:act,x:spot.x,z:spot.z,phase:"walk",elapsed:0,dur:rnd(act.dur[0],act.dur[1]),extra:extra||null};
   h.thought="on the way to "+labelFor(act);
   h.idle=0;
@@ -585,7 +628,18 @@ function labelFor(act){
 function finishPlan(){
   const a=h.plan.act;
   h.needs[a.need]=clamp(h.needs[a.need]+0.06,0,1);
-  h.plan=null;h.idle=rnd(2,6);
+  h.plan=null;h.idle=rnd(2,6);h.lastAct=a.id;
+  if(a.id==="return"){h.returning=false;h.townTrip=0;}
+  if(a.town){
+    h.townTrip=Math.max(0,(h.townTrip||0)-1);
+    h.lastTown=G.t;h.townUntil=G.t+rnd(120,210);
+    if(h.townTrip===0){h.returning=true;h.idle=0;}
+    if(Math.random()<0.4)remember(pick([
+      "spent a while "+a.label+" in the town.",
+      "the town is busier than the hill. i like the noise.",
+      a.label+". then the square. then home, eventually."
+    ]));
+  }
   if(Math.random()<0.5)say(pick(a.lines),6);
   if(Math.random()<0.3)remember(pick([
     "spent a while "+a.label+" at "+labelFor(a)+".",
@@ -664,8 +718,8 @@ const TOY={
   bell:{label:"the bell",need:"fun",dur:[20,30],rate:0.022,lines:["it rings when i touch it.","a small sound.","again."]}
 };
 function dropToy(kind){
-  const x=clamp(h.x+Math.sin(h.face)*2.2,-19,19);
-  const z=clamp(h.z+Math.cos(h.face)*2.2,-19,19);
+  const x=clamp(h.x+Math.sin(h.face)*2.2,-56,56);
+  const z=clamp(h.z+Math.cos(h.face)*2.2,-56,56);
   let mesh;
   if(kind==="seeds"){
     mesh=new THREE.Group();
@@ -719,13 +773,15 @@ function update(dt){
   advance(gm);
   skyNow();
   const l=lightLevel();
+  town.update(dt,l,G.t,h.x,h.z,camera.position);
   const ang=(hour-6)/12*Math.PI;
   const sxp=Math.cos(ang)*170,syp=Math.sin(ang)*110;
   sunDisc.position.set(sxp,syp,-90);
   moonDisc.position.set(-sxp,-syp,-90);
   const lightDir=new THREE.Vector3(Math.cos(ang)*0.6,Math.max(0.08,Math.sin(ang)),0.35).normalize();
   if(Math.sin(ang)<0.02)lightDir.set(-Math.cos(ang)*0.5,0.75,-0.3).normalize();
-  sunLight.position.copy(lightDir).multiplyScalar(50);
+  sunLight.target.position.set(h.x,0,h.z);
+  sunLight.position.set(h.x+lightDir.x*50,lightDir.y*50,h.z+lightDir.z*50);
   sunLight.intensity=0.3+2.1*l;
   sunLight.color.set(l>0.45?0xffe9c4:0xaec4e8);
   hemi.intensity=0.28+0.95*l;
@@ -777,8 +833,13 @@ function update(dt){
       startPlan(a);
     }
   }
-  if(h.x<-19||h.x>19)h.x=clamp(h.x,-19,19);
-  if(h.z<-19||h.z>19)h.z=clamp(h.z,-19,19);
+  if(h.x<-56||h.x>56)h.x=clamp(h.x,-56,56);
+  if(h.z<-56||h.z>56)h.z=clamp(h.z,-56,56);
+  if(!h.townSeen&&h.x>27&&Math.abs(h.z)<14){
+    h.townSeen=true;
+    remember("walked into the town. a museum, a cafe, shops, studios. a clock above it all.");
+    say("oh. there is a whole town here.",6);
+  }
 
   /* visuals */
   const gy=hAt(h.x,h.z);
@@ -820,9 +881,19 @@ function update(dt){
 
   /* camera */
   const target=new THREE.Vector3(h.x,hAt(h.x,h.z)+1.15,h.z);
-  const off=new THREE.Vector3(Math.sin(cam.az)*Math.cos(cam.el),Math.sin(cam.el),Math.cos(cam.az)*Math.cos(cam.el)).multiplyScalar(cam.dist);
+  const inTown=h.x>26;
+  if(inTown&&!wasInTown){cam.az=2.2;cam.el=Math.max(cam.el,0.9);cam.dist=16;}
+  wasInTown=inTown;
+  const useEl=inTown?Math.max(cam.el,0.9):cam.el;
+  const fit=clamp(1.2/camera.aspect,1,1.5);
+  const useDist=cam.dist*fit;
+  const off=new THREE.Vector3(Math.sin(cam.az)*Math.cos(useEl),Math.sin(useEl),Math.cos(cam.az)*Math.cos(useEl)).multiplyScalar(useDist);
   const wantPos=target.clone().add(off);
-  camera.position.lerp(wantPos,Math.min(1,dt*4));
+  const cb=town.inside(wantPos.x,wantPos.z);
+  if(cb&&wantPos.y<hAt(cb.cx+town.ox,cb.cz)+cb.height+1.4){
+    wantPos.y=hAt(cb.cx+town.ox,cb.cz)+cb.height+1.4;
+  }
+  camera.position.lerp(wantPos,Math.min(1,dt*2.6));
   camera.lookAt(target);
 
   /* bubble */
@@ -839,6 +910,7 @@ function update(dt){
 
 /* ---------- controls ---------- */
 const cam={az:-0.95,el:0.44,dist:15};
+let wasInTown=false;
 const ray=new THREE.Raycaster();
 const ndc=new THREE.Vector2();
 let drag=null;
@@ -864,7 +936,7 @@ canvas.addEventListener("pointerup",function(e){
 });
 canvas.addEventListener("wheel",function(e){
   e.preventDefault();
-  cam.dist=clamp(cam.dist+e.deltaY*0.01,7,26);
+  cam.dist=clamp(cam.dist+e.deltaY*0.01,7,34);
 },{passive:false});
 
 function clickAt(px,py){
@@ -884,7 +956,7 @@ function clickAt(px,py){
   if(!hit.length)return;
   const p=hit[0].point;
   const r=Math.hypot(p.x,p.z);
-  if(r>19)return;
+  if(r>58)return;
   interrupt();
   h.manual={x:p.x,z:p.z};
   showMarker(p.x,p.z);
@@ -933,7 +1005,7 @@ function hudTick(dt){
 const KEY="hamish.world3d.v1";
 function save(){
   try{
-    localStorage.setItem(KEY,JSON.stringify({v:1,at:Date.now(),day:G.day,t:G.t,weather:G.weather,needs:h.needs,x:h.x,z:h.z,diary:diary.slice(0,40)}));
+    localStorage.setItem(KEY,JSON.stringify({v:1,at:Date.now(),day:G.day,t:G.t,weather:G.weather,needs:h.needs,x:h.x,z:h.z,townSeen:h.townSeen,townUntil:h.townUntil,lastTown:h.lastTown,townTrip:h.townTrip,returning:h.returning,lastAct:h.lastAct,nextTownDay:h.nextTownDay,diary:diary.slice(0,40)}));
   }catch(e){}
 }
 function load(){
@@ -945,7 +1017,9 @@ function load(){
     if(!d||d.v!==1)return false;
     G.day=d.day||1;G.t=d.t||420;G.weather=d.weather||"clear";
     Object.assign(h.needs,d.needs||{});
-    h.x=d.x||-2;h.z=d.z||3;
+    h.x=typeof d.x==="number"?d.x:-2;h.z=typeof d.z==="number"?d.z:3;
+    h.townSeen=!!d.townSeen;h.townUntil=d.townUntil||-1;h.lastTown=d.lastTown||-999;
+    h.townTrip=d.townTrip||0;h.returning=!!d.returning;h.lastAct=d.lastAct||null;h.nextTownDay=d.nextTownDay||2;
     if(Array.isArray(d.diary))diary.push.apply(diary,d.diary);
     const away=Math.max(0,(Date.now()-(d.at||Date.now()))/1000);
     if(away>60){
@@ -1024,6 +1098,7 @@ function frame(now){
 }
 window.addEventListener("beforeunload",save);
 setTimeout(save,1500);
+if(location.search.indexOf("debug")>=0)window.HAMISH={h:h,G:G,town:town,camera:camera,cam:cam,scene:scene,renderer:renderer,hamish:hamish,tick:update,diary:diary,THREE:THREE};
 frame(performance.now());
 </script>
 </body>
